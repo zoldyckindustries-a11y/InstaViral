@@ -1,17 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { cleanUsername, lookupProfile } from "@/lib/ig-profile";
 
 interface Profile {
   available: boolean;
   found?: boolean;
+  username?: string;
   fullName?: string;
   isPrivate?: boolean;
+  verified?: boolean;
   followers?: number | null;
+  photo?: string | null;
 }
 
-export default function OrderForm({ planSlug, niche }: { planSlug: string; niche: string }) {
-  const [username, setUsername] = useState("");
+interface OrderFormProps {
+  planSlug?: string;
+  niche?: string;
+  serviceId?: string;
+  tierSlug?: string;
+  targetLabel?: string;
+  targetPlaceholder?: string;
+  isInstagramProfile?: boolean;
+  initialTarget?: string;
+}
+
+export default function OrderForm({
+  planSlug,
+  niche,
+  serviceId,
+  tierSlug,
+  targetLabel = "Instagram username",
+  targetPlaceholder = "yourprofile",
+  isInstagramProfile = true,
+  initialTarget,
+}: OrderFormProps) {
+  const [target, setTarget] = useState(initialTarget ? cleanUsername(initialTarget) : "");
   const [email, setEmail] = useState("");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [checking, setChecking] = useState(false);
@@ -19,31 +43,50 @@ export default function OrderForm({ planSlug, niche }: { planSlug: string; niche
   const [busy, setBusy] = useState(false);
 
   async function lookup() {
-    const clean = username.trim().replace(/^@+/, "");
+    if (!isInstagramProfile) return;
+    const clean = target.trim().replace(/^@+/, "");
     setProfile(null);
     if (!clean) return;
     setChecking(true);
     try {
-      const response = await fetch(`/api/profile?username=${encodeURIComponent(clean)}`).catch(() => null);
-      if (response?.ok) setProfile(await response.json());
+      // reaproveita a consulta feita na página de planos (cada consulta na Apify é paga)
+      const result = await lookupProfile(cleanUsername(clean));
+      if (result) setProfile(result as Profile);
     } finally {
       setChecking(false);
     }
   }
+
+  // @ vindo da página de planos: mostra o perfil sem a pessoa precisar clicar em "Check"
+  useEffect(() => {
+    if (initialTarget && isInstagramProfile) void lookup();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
+      const payload =
+        serviceId && tierSlug
+          ? { serviceId, tierSlug, target, email }
+          : { instagramUsername: target, email, planSlug, niche };
+
       const response = await fetch("/api/preorders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ instagramUsername: username, email, planSlug, niche }),
+        body: JSON.stringify(payload),
       });
       const data = (await response.json()) as { error?: string; redirectUrl?: string; checkoutReady?: boolean };
       if (!response.ok || !data.redirectUrl) throw new Error(data.error || "Something went wrong.");
       if (!data.checkoutReady) throw new Error("Checkout is not available yet. Please try again later.");
+      // as ofertas pós-compra (ex.: /up3) usam o @ para personalizar a página
+      if (isInstagramProfile) {
+        try {
+          localStorage.setItem("buyer_username", target.trim().replace(/^@+/, "").toLowerCase());
+        } catch {}
+      }
       window.location.href = data.redirectUrl;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Something went wrong.");
@@ -54,75 +97,102 @@ export default function OrderForm({ planSlug, niche }: { planSlug: string; niche
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <label htmlFor="ig-username" className="mb-1.5 block text-sm font-semibold text-[#161513]">
-          Instagram username
+        <label htmlFor="order-target" className="mb-1.5 block text-sm font-bold text-white">
+          {targetLabel}
         </label>
         <div className="relative flex items-center">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 text-sm font-semibold text-[#8a847c]"
-          >
-            @
-          </span>
+          {isInstagramProfile && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 text-sm font-semibold text-white/45"
+            >
+              @
+            </span>
+          )}
           <input
-            id="ig-username"
-            className="field-input !pl-8 !pr-20"
+            id="order-target"
+            className={`field-input ${isInstagramProfile ? "!pl-8 !pr-20" : ""}`}
             required
-            value={username}
-            placeholder="yourprofile"
+            value={target}
+            placeholder={targetPlaceholder.replace(/^@/, "")}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             onChange={(e) => {
-              setUsername(e.target.value);
+              setTarget(e.target.value);
               if (profile) setProfile(null);
             }}
             onBlur={lookup}
           />
-          <button
-            type="button"
-            onClick={lookup}
-            disabled={checking || !username.trim()}
-            className="absolute right-2 cursor-pointer rounded-lg border border-[#e6e3dc] bg-[#f8f7f4] px-2.5 py-1 text-xs font-semibold text-[#5c5852] transition-colors hover:bg-[#f1efea] hover:text-[#161513] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {checking ? "Checking..." : "Check"}
-          </button>
+          {isInstagramProfile && (
+            <button
+              type="button"
+              onClick={lookup}
+              disabled={checking || !target.trim()}
+              className="absolute right-2 cursor-pointer rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {checking ? "Checking..." : "Check"}
+            </button>
+          )}
         </div>
-        <p className="mt-1.5 text-xs text-[#8a847c]">
-          Your profile must be public. We never ask for your password.
+        <p className="mt-1.5 text-xs text-white/50">
+          Your profile or post must be public. We never ask for your password.
         </p>
       </div>
 
-      {profile?.available && (
+      {isInstagramProfile && checking && (
+        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+          <div className="h-14 w-14 shrink-0 animate-pulse rounded-full bg-white/10" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3 w-32 animate-pulse rounded bg-white/10" />
+            <div className="h-3 w-20 animate-pulse rounded bg-white/10" />
+          </div>
+          <span className="text-xs text-white/50">Looking up profile…</span>
+        </div>
+      )}
+
+      {isInstagramProfile && !checking && profile?.available && profile.found && !profile.isPrivate && (
+        <div className="animate-fade-up flex items-center gap-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.08] p-3.5">
+          <div className="h-14 w-14 shrink-0 rounded-full bg-gradient-to-tr from-[#f97316] via-[#ec4899] to-[#a855f7] p-[2px]">
+            {profile.photo ? (
+              <img src={profile.photo} alt="" className="h-full w-full rounded-full border-2 border-[#120e1c] object-cover" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#120e1c] bg-[#2a2236] text-lg font-bold text-white">
+                {(profile.fullName || profile.username || "?").charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1 truncate text-sm font-bold text-white">
+              <span className="truncate">{profile.fullName || `@${profile.username}`}</span>
+              {profile.verified && (
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-sky-400" fill="currentColor" aria-label="Verified">
+                  <path d="M10 1.5l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-.9 2.6-2.7-.1L10 18.5l-2.2-1.6-2.7.1-.9-2.6-2.2-1.6.8-2.6-.8-2.6 2.2-1.6.9-2.6 2.7.1z" />
+                  <path d="M6.5 10.2l2.3 2.3 4.7-4.8" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </p>
+            <p className="truncate text-xs text-white/55">@{profile.username}</p>
+            {profile.followers != null && (
+              <p className="tabular mt-0.5 text-xs text-white/80">
+                <span className="font-bold text-white">{profile.followers.toLocaleString("en-US")}</span> followers
+              </p>
+            )}
+          </div>
+          <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">✓ Found</span>
+        </div>
+      )}
+
+      {isInstagramProfile && !checking && profile?.available && (!profile.found || profile.isPrivate) && (
         <div
-          className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
+          className={`animate-fade-up flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
             profile.found && !profile.isPrivate
-              ? "border-[#a7f3d0] bg-[#ecfdf5] text-[#065f46]"
-              : "border-[#fde68a] bg-[#fffbeb] text-[#92400e]"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+              : "border-amber-500/30 bg-amber-500/10 text-amber-300"
           }`}
         >
           <span aria-hidden="true" className="mt-0.5 shrink-0">
-            {profile.found && !profile.isPrivate ? (
-              <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4 text-[#059669]">
-                <path
-                  d="M13.333 4L6 11.333L2.667 8"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4 text-[#d97706]">
-                <path
-                  d="M8 5.333V8.667M8 11.333H8.007M2.86 13.333H13.14C14.167 13.333 14.807 12.22 14.293 11.333L9.153 2.467C8.64 1.58 7.36 1.58 6.847 2.467L1.707 11.333C1.193 12.22 1.833 13.333 2.86 13.333Z"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
+            {profile.found && !profile.isPrivate ? "✓" : "⚠"}
           </span>
           <span className="leading-snug">
             {!profile.found ? (
@@ -131,7 +201,7 @@ export default function OrderForm({ planSlug, niche }: { planSlug: string; niche
               "This profile is currently private. Switch it to public before completing your order."
             ) : (
               <>
-                <span className="font-semibold">{profile.fullName || `@${username.replace(/^@+/, "")}`}</span>
+                <span className="font-semibold">{profile.fullName || `@${target.replace(/^@+/, "")}`}</span>
                 {profile.followers != null && (
                   <span className="tabular"> · {profile.followers.toLocaleString("en-US")} current followers</span>
                 )}
@@ -142,7 +212,7 @@ export default function OrderForm({ planSlug, niche }: { planSlug: string; niche
       )}
 
       <div>
-        <label htmlFor="order-email" className="mb-1.5 block text-sm font-semibold text-[#161513]">
+        <label htmlFor="order-email" className="mb-1.5 block text-sm font-bold text-white">
           Email address
         </label>
         <input
@@ -155,7 +225,7 @@ export default function OrderForm({ planSlug, niche }: { planSlug: string; niche
           autoComplete="email"
           onChange={(e) => setEmail(e.target.value)}
         />
-        <p className="mt-1.5 text-xs leading-relaxed text-[#8a847c]">
+        <p className="mt-1.5 text-xs leading-relaxed text-white/50">
           Use this same email on the payment checkout page so we can match and confirm your order. By continuing, you agree to receive emails about this order.
         </p>
       </div>
@@ -163,39 +233,15 @@ export default function OrderForm({ planSlug, niche }: { planSlug: string; niche
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3.5 py-3 text-sm text-[#b91c1c]"
+          className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-300"
         >
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0">
-            <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.4" />
-            <path d="M8 5V8.5M8 11H8.007" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
+          <span>⚠</span>
           <span>{error}</span>
         </div>
       )}
 
-      <button className="btn-accent w-full" disabled={busy}>
-        {busy ? (
-          <>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 animate-spin">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
-              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-            Redirecting to checkout...
-          </>
-        ) : (
-          <>
-            Continue to checkout
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
-              <path
-                d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </>
-        )}
+      <button type="submit" disabled={busy} className="btn-accent btn-sheen w-full">
+        {busy ? "Redirecting to checkout..." : "Continue to checkout →"}
       </button>
     </form>
   );

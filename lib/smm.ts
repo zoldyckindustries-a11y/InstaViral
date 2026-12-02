@@ -13,6 +13,10 @@ export async function dispatchOrder(orderId: string) {
     .bind(orderId)
     .first<Order>();
   if (!order) return { ok: false, error: "pedido não está pronto para envio" };
+  if (order.product && order.product !== "followers") {
+    await database.prepare("UPDATE orders SET status = 'manual' WHERE id = ?").bind(order.id).run();
+    return { ok: false, error: "este produto é entregue manualmente" };
+  }
 
   try {
     const { MACHINESMM_API_KEY, SMM_SERVICE_ID, SMM_SERVICE_ID_NICHE } = appEnv();
@@ -51,4 +55,34 @@ export async function dispatchOrder(orderId: string) {
     );
     return { ok: false, error: message };
   }
+}
+
+async function smmCall(params: Record<string, string>) {
+  const key = appEnv().MACHINESMM_API_KEY;
+  if (!key) throw new Error("MACHINESMM_API_KEY não configurada");
+  const response = await fetch("https://machinesmm.com/api/v2", {
+    method: "POST",
+    body: new URLSearchParams({ key, ...params }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok || data.error) throw new Error(String(data.error ?? `Machine SMM HTTP ${response.status}`));
+  return data;
+}
+
+/** Andamento do pedido na Machine SMM (status, contagem inicial e quanto falta). */
+export async function smmOrderStatus(providerOrderId: string) {
+  const data = await smmCall({ action: "status", order: providerOrderId });
+  return {
+    status: String(data.status ?? ""),
+    startCount: data.start_count != null ? Number(data.start_count) : null,
+    remains: data.remains != null ? Number(data.remains) : null,
+    charge: data.charge != null ? Number(data.charge) : null,
+    currency: data.currency ? String(data.currency) : null,
+  };
+}
+
+export async function smmBalance() {
+  const data = await smmCall({ action: "balance" });
+  return { balance: Number(data.balance), currency: String(data.currency ?? "") };
 }

@@ -37,11 +37,13 @@ export async function POST(request: Request) {
 
   const database = await db();
   const { results } = await database
-    .prepare("SELECT * FROM orders WHERE id IN (SELECT value FROM json_each(?))")
+    .prepare(
+      "SELECT * FROM orders WHERE id IN (SELECT value FROM json_each(?)) AND email NOT IN (SELECT email FROM unsubscribes)",
+    )
     .bind(JSON.stringify(orderIds))
     .all<Order>();
   const recipients = [...new Map(results.map((o) => [o.email, o])).values()];
-  if (!recipients.length) return Response.json({ error: "Nenhum pedido encontrado." }, { status: 404 });
+  if (!recipients.length) return Response.json({ error: "Nenhum destinatário (pedidos não encontrados ou emails descadastrados)." }, { status: 404 });
 
   const batchId = crypto.randomUUID();
   const insert = database.prepare(

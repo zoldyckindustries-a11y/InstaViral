@@ -7,7 +7,7 @@ export interface AppEnv {
   CENTERPAG_WEBHOOK_TOKEN?: string;
   PERFECTPAY_API_KEY?: string;
   RESEND_API_KEY?: string;
-  HIKERAPI_KEY?: string;
+  APIFY_TOKEN?: string;
   MACHINESMM_API_KEY?: string;
   SMM_SERVICE_ID?: string;
   SMM_SERVICE_ID_NICHE?: string;

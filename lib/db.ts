@@ -1,4 +1,5 @@
 import { appEnv } from "./env";
+import type { ProductKind } from "./plans";
 
 // Schema criado automaticamente no primeiro acesso: não há passo de migração no deploy.
 const SCHEMA = [
@@ -34,19 +35,63 @@ const SCHEMA = [
   )`,
   `CREATE TABLE IF NOT EXISTS unsubscribes (email TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS kv_store (key TEXT PRIMARY KEY, value TEXT NOT NULL, expires_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS webhook_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    received_at INTEGER NOT NULL,
+    sale_id TEXT,
+    sale_status INTEGER,
+    plan_code TEXT,
+    email TEXT,
+    amount REAL,
+    result TEXT NOT NULL,
+    order_id TEXT,
+    payload TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_webhook_received ON webhook_events(received_at)`,
 ];
+
+// Colunas adicionadas depois: ALTER falha se já existir, então cada uma roda separada e o erro de duplicada é ignorado.
+const COLUMNS = [
+  `ALTER TABLE orders ADD COLUMN product TEXT NOT NULL DEFAULT 'followers'`,
+  `ALTER TABLE orders ADD COLUMN notes TEXT`,
+  `ALTER TABLE orders ADD COLUMN updated_at INTEGER`,
+];
+
+async function migrate(database: D1Database) {
+  await database.batch(SCHEMA.map((sql) => database.prepare(sql)));
+  for (const sql of COLUMNS) {
+    try {
+      await database.prepare(sql).run();
+    } catch (error) {
+      if (!/duplicate column/i.test(String(error))) throw error;
+    }
+  }
+}
 
 let ready: Promise<unknown> | null = null;
 
 export async function db(): Promise<D1Database> {
   const database = appEnv().DB;
-  ready ??= database.batch(SCHEMA.map((sql) => database.prepare(sql))).catch((error) => {
+  ready ??= migrate(database).catch((error) => {
     ready = null;
     throw error;
   });
   await ready;
   return database;
 }
+
+// manual = pago, aguardando entrega feita à mão (curtidas, views, proteção)
+export const ORDER_STATUSES = [
+  "pending",
+  "paid",
+  "manual",
+  "dispatching",
+  "dispatched",
+  "dispatch_error",
+  "refunded",
+  "canceled",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export interface Order {
   id: string;
@@ -56,7 +101,10 @@ export interface Order {
   niche: string;
   followers: number;
   amount: number;
-  status: "pending" | "paid" | "dispatching" | "dispatched" | "dispatch_error";
+  status: OrderStatus;
+  product: ProductKind;
+  notes: string | null;
+  updated_at: number | null;
   kind: "main" | "offer";
   parent_id: string | null;
   sale_id: string | null;

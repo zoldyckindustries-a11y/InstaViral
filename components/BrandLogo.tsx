@@ -1,5 +1,24 @@
 import { BRAND } from "@/lib/brand";
 
+export function BrandHexMark({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
+      <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#instaflash-dark-badge)" />
+      <path
+        d="M17.4 7.5L11.2 16.5H15.8L14.5 24.5L20.8 15.5H16.2L17.4 7.5Z"
+        fill="#FFFFFF"
+      />
+      <defs>
+        <linearGradient id="instaflash-dark-badge" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#9333EA" />
+          <stop offset="0.5" stopColor="#EC4899" />
+          <stop offset="1" stopColor="#F97316" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 export default function BrandLogo({
   href = "/",
   badge,
@@ -9,28 +28,12 @@ export default function BrandLogo({
 }) {
   const inner = (
     <span className="inline-flex items-center gap-2.5">
-      <span
-        aria-hidden="true"
-        className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#161513] text-white shadow-xs"
-      >
-        <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-          <path
-            d="M11.25 2.5L4.5 11.25H10L8.75 17.5L15.5 8.75H10L11.25 2.5Z"
-            fill="url(#brand-bolt)"
-          />
-          <defs>
-            <linearGradient id="brand-bolt" x1="4.5" y1="2.5" x2="15.5" y2="17.5" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FB923C" />
-              <stop offset="1" stopColor="#F43F5E" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </span>
-      <span className="text-[1.0625rem] font-extrabold tracking-tight text-[#161513]">
+      <BrandHexMark className="h-7 w-7 shrink-0 shadow-md shadow-pink-500/20" />
+      <span className="text-[1.1rem] font-extrabold tracking-[-0.02em] text-white">
         {BRAND.name}
       </span>
       {badge && (
-        <span className="rounded-md border border-[#e6e3dc] bg-[#f1efea] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#5c5852] uppercase">
+        <span className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white/80 uppercase">
           {badge}
         </span>
       )}
@@ -39,7 +42,10 @@ export default function BrandLogo({
 
   if (!href) return inner;
   return (
-    <a href={href} className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#e11d48] focus-visible:outline-offset-2">
+    <a
+      href={href}
+      className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#ec4899] focus-visible:outline-offset-2"
+    >
       {inner}
     </a>
   );

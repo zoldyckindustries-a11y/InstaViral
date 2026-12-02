@@ -21,7 +21,7 @@ Só os secrets declarados em `cloudflare.config.ts` são carregados no `npm run 
 3. **Domínio**: verificar na Resend, conferir os emails em `lib/brand.ts` e atualizar `SITE_URL` em `cloudflare.config.ts`. O endereço `support@` precisa receber emails (por exemplo, com Cloudflare Email Routing), pois é para lá que vão as respostas dos clientes e, por padrão, os alertas.
 4. **PerfectPay**:
    - Webhook (Ferramentas > Webhook - Vendas): `https://SEU_DOMINIO/api/webhook/centerpag`, formato PerfectPay, só vendas aprovadas. Copie o "Public token" dessa tela para o secret `CENTERPAG_WEBHOOK_TOKEN`. Ele não autentica o envio; a validação por `X-Webhook-Signature` (Signing secret) ainda não foi implementada.
-   - Produto de teste do plano 2k misto: `PPPBFQII` (plano `PPLQQR55D`, US$ 14,90).
+   - Produtos: `PPPBFQIR` (seguidores mistos) e `PPPBFQJ1` (seguidores nichados), 8 planos cada, de 2k a 400k.
    - Redirecionamento após a compra: `https://SEU_DOMINIO/up1`.
    - Criar os cupons `25TODAY` (25%) e `INSTAFLOW50` (50%).
 
@@ -38,7 +38,7 @@ Adicionar em: painel da Cloudflare → Workers & Pages → `instaflash` → Sett
 | `MACHINESMM_API_KEY` | já configurado; entrega dos seguidores (machinesmm.com) |
 | `SMM_SERVICE_ID` | ID do serviço na Machine SMM (público misto) |
 | `SMM_SERVICE_ID_NICHE` | ID do serviço na Machine SMM (nichado) |
-| `HIKERAPI_KEY` | prévia do perfil no formulário (opcional) |
+| `APIFY_TOKEN` | prévia do perfil no formulário: nome, seguidores e foto (actor `dami_studio/instagram-profile-scraper`) |
 | `ADMIN_ALERT_EMAIL` | destino dos alertas (opcional) |
 
 Os que já estão configurados ficam também no arquivo local `.env.secrets`, que fica fora do git. Guarde-os num gerenciador de senhas. Trocar `ADMIN_PASSWORD` encerra as sessões e invalida os links de descadastro já enviados.

@@ -21,6 +21,7 @@ export default defineConfig({
       CENTERPAG_WEBHOOK_TOKEN: bindings.secret(),
       MACHINESMM_API_KEY: bindings.secret(),
       PERFECTPAY_API_KEY: bindings.secret(),
+      APIFY_TOKEN: bindings.secret(), // prévia do perfil (nome, seguidores e foto)
     },
     triggers: [
       // fila de emails em massa

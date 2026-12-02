@@ -33,13 +33,27 @@ export const layout = (content: string) => `<!doctype html><html><body style="ma
 <p style="font-size:12px;color:#6b7280">Questions? Just reply to this email.</p>
 </div></body></html>`;
 
+const UNIT: Record<Order["product"], string> = {
+  followers: "followers",
+  likes: "likes",
+  views: "video views",
+  protection: "",
+  shield: "",
+};
+
+function describeItem(order: Order) {
+  if (order.product === "protection") return "Account Protection";
+  if (order.product === "shield") return "Shield";
+  return `${order.followers.toLocaleString("en-US")} ${UNIT[order.product] ?? "followers"}`;
+}
+
 export function sendOrderConfirmation(order: Order) {
   return sendEmail({
     to: order.email,
     subject: "We received your payment",
     idempotencyKey: `confirm-${order.id}`,
     html: layout(`<p>Thanks for your order!</p>
-<p><strong>${order.followers.toLocaleString("en-US")} followers</strong> for <strong>@${escapeHtml(order.instagram_username)}</strong>.</p>
+<p><strong>${escapeHtml(describeItem(order))}</strong> for <strong>@${escapeHtml(order.instagram_username)}</strong>.</p>
 <p>Please keep your profile public until delivery is complete. We will never ask for your Instagram password.</p>
 <p>Order ID: ${order.id}</p>`),
   });

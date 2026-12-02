@@ -1,73 +1,75 @@
-import BrandLogo from "@/components/BrandLogo";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
 import { BRAND } from "@/lib/brand";
 
 export default function ThankYou() {
   return (
-    <div className="min-h-screen bg-[#f8f7f4] text-[#161513]">
-      <header className="border-b border-[#e6e3dc] bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <BrandLogo />
-          <a href="/" className="text-sm font-medium text-[#5c5852] hover:text-[#161513]">
-            Back to home
-          </a>
-        </div>
-      </header>
+    <div className="relative min-h-screen overflow-hidden bg-[#07050d] text-[#f8f7fc]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="animate-pulse-glow absolute -top-28 left-1/2 h-[420px] w-[520px] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[140px]" />
+      </div>
 
-      <main className="mx-auto max-w-lg px-4 py-12 sm:px-6 sm:py-16">
-        <div className="surface-card overflow-hidden">
-          <div className="border-b border-[#e6e3dc] bg-[#f1efea]">
-            <img
-              src="/images/verification-studio.jpg"
-              alt="Frosted confirmation card with crimson verification seal on travertine stone"
-              className="h-44 w-full object-cover"
-              loading="eager"
-            />
+      <SiteHeader />
+
+      <section className="relative z-10 border-b border-white/10 py-10 sm:py-14">
+        <div className="animate-fade-up mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <div className="animate-pop-in inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold text-emerald-300">
+            ✓ Order received
           </div>
-          <div className="p-6 sm:p-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-1 text-xs font-semibold text-[#059669]">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-                <path
-                  d="M16.25 5.625L7.656 14.375L3.75 10.398"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Order received
-            </div>
-
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#161513] sm:text-3xl">
-              Thank you for your order
-            </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#5c5852] sm:text-base">
-            Once your payment is approved, a confirmation email will be sent to the address you entered at checkout.
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            Thank you for{" "}
+            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
+              your order!
+            </span>
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">
+            Once your payment is approved, a confirmation email will land in your inbox automatically.
           </p>
+        </div>
+      </section>
 
-          <div className="mt-6 space-y-3 rounded-xl border border-[#e6e3dc] bg-[#f8f7f4] p-4">
-            <p className="text-xs font-semibold tracking-wider text-[#8a847c] uppercase">
-              Before delivery begins
+      <main className="relative z-10 mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-14">
+        <div
+          style={{ animationDelay: "100ms" }}
+          className="animate-pop-in space-y-4 rounded-3xl border border-white/12 bg-[#120e1c] p-6 shadow-2xl sm:p-8"
+        >
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <p className="text-xs font-extrabold tracking-wider text-pink-400 uppercase">01 · Email receipt</p>
+            <p className="mt-1 text-sm font-bold text-white">Check your inbox for confirmation</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/60">
+              We send your confirmation and Order ID as soon as payment clears.
             </p>
-            <ul className="space-y-2.5 text-sm text-[#5c5852]">
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#161513]" aria-hidden="true" />
-                <span>Keep your Instagram profile set to <strong className="font-semibold text-[#161513]">public</strong> until delivery is complete.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#161513]" aria-hidden="true" />
-                <span>Need help? Reply to your confirmation email (or write to {BRAND.replyTo}) with your order ID.</span>
-              </li>
-            </ul>
           </div>
 
-          <div className="mt-6">
-            <a href="/" className="btn-primary w-full">
-              Return to {BRAND.name}
-            </a>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <p className="text-xs font-extrabold tracking-wider text-pink-400 uppercase">02 · Profile visibility</p>
+            <p className="mt-1 text-sm font-bold text-white">Keep your profile set to public</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/60">
+              Leave your account public until delivery finishes so followers can arrive smoothly.
+            </p>
           </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <p className="text-xs font-extrabold tracking-wider text-pink-400 uppercase">03 · Need support?</p>
+            <p className="mt-1 text-sm font-bold text-white">Reply directly to any order email</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/60">
+              Or write to{" "}
+              <a href={`mailto:${BRAND.replyTo}`} className="font-semibold text-white underline">
+                {BRAND.replyTo}
+              </a>{" "}
+              with your Order ID handy.
+            </p>
+          </div>
+
+          <div className="pt-2">
+            <a href="/" className="btn-accent btn-sheen w-full">
+              Back to {BRAND.name} →
+            </a>
           </div>
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
