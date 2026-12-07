@@ -54,7 +54,7 @@ export async function PATCH(request: Request) {
     sets.push("status = ?");
     args.push(status);
     // marcar como pago à mão registra a data do pagamento
-    if (["paid", "manual", "dispatched"].includes(status)) {
+    if (["paid", "manual", "dispatched", "completed"].includes(status)) {
       sets.push("paid_at = COALESCE(paid_at, ?)");
       args.push(Date.now());
     }

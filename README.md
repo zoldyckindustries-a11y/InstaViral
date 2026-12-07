@@ -36,8 +36,8 @@ Adicionar em: painel da Cloudflare → Workers & Pages → `instaflash` → Sett
 | `PERFECTPAY_API_KEY` | já configurado; chave da API da PerfectPay (o site ainda não a usa) |
 | `RESEND_API_KEY` | todos os emails |
 | `MACHINESMM_API_KEY` | já configurado; entrega dos seguidores (machinesmm.com) |
-| `SMM_SERVICE_ID` | ID do serviço na Machine SMM (público misto) |
-| `SMM_SERVICE_ID_NICHE` | ID do serviço na Machine SMM (nichado) |
+| `SMM_SERVICE_ID` | opcional: o serviço agora é escolhido em admin → Sistema → Machine SMM (este secret só vale se nada for escolhido lá) |
+| `SMM_SERVICE_ID_NICHE` | idem, para pedidos nichados |
 | `APIFY_TOKEN` | prévia do perfil no formulário: nome, seguidores e foto (actor `dami_studio/instagram-profile-scraper`) |
 | `ADMIN_ALERT_EMAIL` | destino dos alertas (opcional) |
 
@@ -47,6 +47,7 @@ Os que já estão configurados ficam também no arquivo local `.env.secrets`, qu
 
 - **Pedido:** `POST /api/preorders` grava o pedido como `pending` e devolve o link de checkout.
 - **Pagamento:** o webhook confirma só se email e `plan.code` baterem com um pedido pendente, ignora reenvios, manda a confirmação e envia à Machine SMM.
+- **Entrega:** pedido pago vai sozinho para a Machine SMM. Pedidos acima do máximo do serviço são divididos em várias partes. A cada 5 min o cron atualiza o andamento: `dispatched` (em andamento) → `completed`; Partial/Canceled viram `dispatch_error` e geram alerta. No pedido, o admin pode pedir reposição (refill) ou cancelar.
 - **Ofertas:** `/up1` → `/down1` → `/up2` → `/up3` → `/up4` → `/upsell01` → `/upsell02` → `/thank-you` é a ordem seguida por quem recusa. A PerfectPay define para onde vai quem aceita.
 - **Falha na entrega:** o pedido fica como `dispatch_error`, sem reenvio automático. Confira na Machine SMM e use "Entregar" no admin.
 - **Carrinho abandonado:** email 1 h depois (`25TODAY`) e 24 h depois (`INSTAFLOW50`), com link de descadastro. Só roda com Resend configurada e links reais.

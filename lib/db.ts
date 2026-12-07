@@ -55,6 +55,12 @@ const COLUMNS = [
   `ALTER TABLE orders ADD COLUMN product TEXT NOT NULL DEFAULT 'followers'`,
   `ALTER TABLE orders ADD COLUMN notes TEXT`,
   `ALTER TABLE orders ADD COLUMN updated_at INTEGER`,
+  // andamento na Machine SMM (atualizado pelo cron de sincronização)
+  `ALTER TABLE orders ADD COLUMN provider_service TEXT`,
+  `ALTER TABLE orders ADD COLUMN provider_status TEXT`,
+  `ALTER TABLE orders ADD COLUMN provider_remains INTEGER`,
+  `ALTER TABLE orders ADD COLUMN provider_charge REAL`,
+  `ALTER TABLE orders ADD COLUMN provider_synced_at INTEGER`,
 ];
 
 async function migrate(database: D1Database) {
@@ -80,6 +86,7 @@ export async function db(): Promise<D1Database> {
   return database;
 }
 
+// dispatched = enviado à Machine SMM e em andamento; completed = Machine SMM concluiu
 // manual = pago, aguardando entrega feita à mão (curtidas, views, proteção)
 export const ORDER_STATUSES = [
   "pending",
@@ -87,6 +94,7 @@ export const ORDER_STATUSES = [
   "manual",
   "dispatching",
   "dispatched",
+  "completed",
   "dispatch_error",
   "refunded",
   "canceled",
@@ -108,7 +116,12 @@ export interface Order {
   kind: "main" | "offer";
   parent_id: string | null;
   sale_id: string | null;
-  provider_order_id: string | null;
+  provider_order_id: string | null; // um ou mais IDs separados por vírgula (pedidos grandes são divididos)
+  provider_service: string | null;
+  provider_status: string | null;
+  provider_remains: number | null;
+  provider_charge: number | null;
+  provider_synced_at: number | null;
   error: string | null;
   recovery_step: number;
   created_at: number;

@@ -25,7 +25,8 @@ const STATUS_FILTERS: Array<{ value: string; label: string }> = [
   { value: "paid_any", label: "Pagos" },
   { value: "pending", label: "Aguardando pagamento" },
   { value: "manual", label: "Entrega manual" },
-  { value: "dispatched", label: "Entregues" },
+  { value: "dispatched", label: "Em andamento" },
+  { value: "completed", label: "Concluídos" },
   { value: "dispatch_error", label: "Erros" },
   { value: "refunded", label: "Estornados" },
   { value: "canceled", label: "Cancelados" },
@@ -253,7 +254,17 @@ interface Detail {
   family: Order[];
   history: Order[];
   events: Array<Record<string, string | number | null>>;
-  smm: { status: string; startCount: number | null; remains: number | null; charge: number | null; currency: string | null } | { error: string } | null;
+  smm:
+    | {
+        status: string;
+        startCount: number | null;
+        remains: number | null;
+        charge: number | null;
+        currency: string | null;
+        parts?: Array<{ id: string; status: string; remains: number | null; error?: string }>;
+      }
+    | { error: string }
+    | null;
 }
 
 function OrderDrawer({
@@ -333,6 +344,31 @@ function OrderDrawer({
     }
   }
 
+  async function smmAction(action: "refill" | "cancel") {
+    const o = detail!.order;
+    const text =
+      action === "refill"
+        ? "Pedir reposição (refill) na Machine SMM? Só funciona em serviços com garantia (R30, R365...) e depois do pedido concluído."
+        : "Pedir cancelamento na Machine SMM? O que não foi entregue volta como saldo. O status aqui muda na próxima sincronização.";
+    if (!window.confirm(text)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api<{ ok: boolean; results: Array<{ order: string; error?: string }> }>("/api/admin/smm", {
+        method: "POST",
+        body: JSON.stringify({ action, orderId: o.id }),
+      });
+      await load();
+      const fails = r.results.filter((x) => x.error);
+      if (fails.length) setError(fails.map((x) => `#${x.order}: ${x.error}`).join(" · "));
+      if (r.ok) onChanged(action === "refill" ? "Reposição pedida na Machine SMM (anotada no pedido)." : "Cancelamento pedido na Machine SMM.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const setStatus = (status: OrderStatus, confirmText?: string) => {
     if (confirmText && !window.confirm(confirmText)) return;
     patch({ status }, `Status alterado para "${STATUS_META[status].label}".`);
@@ -399,6 +435,16 @@ function OrderDrawer({
                     <Field label="Faltam">{detail.smm.remains ?? "—"}</Field>
                   </dl>
                 )}
+                {"parts" in detail.smm && detail.smm.parts && detail.smm.parts.length > 1 && (
+                  <ul className="mt-3 space-y-1 text-[11px] text-white/60">
+                    {detail.smm.parts.map((p) => (
+                      <li key={p.id} className="flex justify-between gap-2">
+                        <span className="font-mono">#{p.id}</span>
+                        <span>{p.error ?? `${p.status} · faltam ${p.remains ?? "?"}`}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Card>
             )}
 
@@ -410,8 +456,18 @@ function OrderDrawer({
                     {o.status === "dispatch_error" ? "↻ Reenviar à Machine SMM" : "🚀 Enviar à Machine SMM"}
                   </button>
                 )}
-                {o.status !== "dispatched" && o.status !== "pending" && (
-                  <button type="button" className={smallBtn} disabled={busy} onClick={() => setStatus("dispatched", "Marcar como entregue? Use quando você entregou manualmente.")}>
+                {o.provider_order_id && (o.status === "completed" || o.status === "dispatched" || o.status === "dispatch_error") && (
+                  <button type="button" className={smallBtn} disabled={busy} onClick={() => smmAction("refill")}>
+                    ♻ Pedir reposição (refill)
+                  </button>
+                )}
+                {o.provider_order_id && o.status === "dispatched" && (
+                  <button type="button" className={smallBtn} disabled={busy} onClick={() => smmAction("cancel")}>
+                    ⏹ Cancelar na Machine SMM
+                  </button>
+                )}
+                {o.status !== "completed" && o.status !== "dispatched" && o.status !== "pending" && (
+                  <button type="button" className={smallBtn} disabled={busy} onClick={() => setStatus("completed", "Marcar como entregue? Use quando você entregou manualmente.")}>
                     ✓ Marcar entregue
                   </button>
                 )}
@@ -420,7 +476,7 @@ function OrderDrawer({
                     $ Marcar pago
                   </button>
                 )}
-                {o.status !== "manual" && o.status !== "pending" && o.status !== "dispatched" && (
+                {o.status !== "manual" && o.status !== "pending" && o.status !== "dispatched" && o.status !== "completed" && (
                   <button type="button" className={smallBtn} disabled={busy} onClick={() => setStatus("manual")}>
                     ✋ Mover p/ entrega manual
                   </button>

@@ -2,7 +2,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { appEnv } from "@/lib/env";
 import { isPlaceholder, OFFER_REGISTRY, PLAN_REGISTRY, PRODUCT_LABEL } from "@/lib/plans";
-import { smmBalance } from "@/lib/smm";
+import { getServiceId, smmBalance } from "@/lib/smm";
 
 /** Saúde do sistema: integrações configuradas (só sim/não, nunca o valor), saldo, banco e catálogo. */
 export async function GET(request: Request) {
@@ -27,6 +27,7 @@ export async function GET(request: Request) {
     env.MACHINESMM_API_KEY ? smmBalance().catch((e) => ({ error: String(e).slice(0, 200) })) : null,
   ]);
 
+  const [serviceMixed, serviceNiche] = await Promise.all([getServiceId("aleatorio"), getServiceId("nichado")]);
   const lastWebhook = await database
     .prepare("SELECT received_at, result FROM webhook_events ORDER BY received_at DESC LIMIT 1")
     .first();
@@ -64,8 +65,8 @@ export async function GET(request: Request) {
       { name: "Webhook PerfectPay (token)", ok: !!env.CENTERPAG_WEBHOOK_TOKEN },
       { name: "API PerfectPay", ok: !!env.PERFECTPAY_API_KEY },
       { name: "Machine SMM (API)", ok: !!env.MACHINESMM_API_KEY },
-      { name: "Machine SMM: serviço misto", ok: !!env.SMM_SERVICE_ID },
-      { name: "Machine SMM: serviço nichado", ok: !!env.SMM_SERVICE_ID_NICHE },
+      { name: "Machine SMM: serviço misto", ok: !!serviceMixed },
+      { name: "Machine SMM: serviço nichado", ok: !!serviceNiche },
       { name: "Resend (emails)", ok: !!env.RESEND_API_KEY },
       { name: "Email de alertas", ok: !!env.ADMIN_ALERT_EMAIL },
       { name: "Apify (prévia do perfil)", ok: !!env.APIFY_TOKEN },

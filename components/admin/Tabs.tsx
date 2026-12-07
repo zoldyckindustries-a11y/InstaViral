@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { accentBtn, api, Card, chip, dateTime, Empty, Kpi, num, SectionTitle, smallBtn, usd } from "./ui";
+import { PLAN_REGISTRY } from "@/lib/plans";
+import { accentBtn, api, Card, chip, dateTime, Empty, Kpi, Notice, num, SectionTitle, smallBtn, usd } from "./ui";
 
 type Row = Record<string, string | number | null>;
 
@@ -367,6 +368,8 @@ export function System() {
         <Kpi label="Integrações" value={missing ? `${missing} pendente(s)` : "Tudo ok"} tone={missing ? "text-amber-300" : "text-emerald-400"} />
       </div>
 
+      <SmmPanel onChanged={load} />
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <SectionTitle title="Integrações">
@@ -415,5 +418,201 @@ export function System() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* ───────────── Machine SMM ───────────── */
+
+interface SmmServiceRow {
+  service: number;
+  name: string;
+  category: string;
+  rate: number;
+  min: number;
+  max: number;
+  refill: boolean;
+  cancel: boolean;
+}
+interface SmmData {
+  services: SmmServiceRow[] | { error: string };
+  balance: { balance: number; currency: string } | { error: string };
+  selected: { aleatorio: string | null; nichado: string | null };
+  counts: { running: number | null; completed: number | null; errors: number | null; last_sync: number | null } | null;
+}
+
+const NICHES = [
+  { id: "aleatorio", label: "Pedidos mistos" },
+  { id: "nichado", label: "Pedidos nichados" },
+] as const;
+
+function SmmPanel({ onChanged }: { onChanged: () => void }) {
+  const [data, setData] = useState<SmmData | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; tone: "ok" | "warn" } | null>(null);
+  const [usdBrl, setUsdBrl] = useState(5.4);
+
+  const load = (refresh = false) => {
+    setError("");
+    api<SmmData>(`/api/admin/smm${refresh ? "?refresh=1" : ""}`).then(setData, (e) => setError(e.message));
+  };
+  useEffect(() => load(), []);
+
+  const post = async (body: Record<string, unknown>, ok: (d: Record<string, unknown>) => string) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const d = await api<Record<string, unknown>>("/api/admin/smm", { method: "POST", body: JSON.stringify(body) });
+      setMessage({ text: ok(d), tone: "ok" });
+      load();
+      onChanged();
+    } catch (e) {
+      setMessage({ text: (e as Error).message, tone: "warn" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (error) return <Card className="p-5"><Empty>Machine SMM: {error}</Empty></Card>;
+  if (!data) return <Card className="p-5"><Empty>Carregando Machine SMM…</Empty></Card>;
+  const services = Array.isArray(data.services) ? data.services : [];
+  const currency = "balance" in data.balance ? data.balance.currency : "";
+
+  return (
+    <Card className="p-5">
+      <SectionTitle title="Machine SMM: entrega automática dos seguidores">
+        <div className="flex gap-2">
+          <button type="button" className={smallBtn} disabled={busy} onClick={() => load(true)}>
+            ↻ Atualizar serviços
+          </button>
+          <button
+            type="button"
+            className={accentBtn}
+            disabled={busy}
+            onClick={() =>
+              post({ action: "sync" }, (d) => `Sincronizado: ${d.checked} pedido(s), ${d.completed} concluído(s), ${d.problems} com problema.`)
+            }
+          >
+            Sincronizar andamento
+          </button>
+        </div>
+      </SectionTitle>
+      <Notice message={message} onClose={() => setMessage(null)} />
+      {"error" in data.services && <p className="mb-3 text-sm text-amber-300">Não foi possível listar os serviços: {data.services.error}</p>}
+
+      <div className="mb-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+        <p>
+          <span className="block text-white/45">Em andamento</span>
+          <span className="tabular text-lg font-extrabold">{num(data.counts?.running)}</span>
+        </p>
+        <p>
+          <span className="block text-white/45">Concluídos</span>
+          <span className="tabular text-lg font-extrabold text-emerald-400">{num(data.counts?.completed)}</span>
+        </p>
+        <p>
+          <span className="block text-white/45">Com erro</span>
+          <span className="tabular text-lg font-extrabold text-red-300">{num(data.counts?.errors)}</span>
+        </p>
+        <p>
+          <span className="block text-white/45">Última sincronização</span>
+          <span className="text-sm font-bold">{data.counts?.last_sync ? dateTime(data.counts.last_sync) : "—"}</span>
+          <span className="block text-[10px] text-white/40">automática a cada 5 min</span>
+        </p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {NICHES.map((n) => {
+          const current = services.find((s) => String(s.service) === data.selected[n.id]);
+          return (
+            <div key={n.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <label htmlFor={`svc-${n.id}`} className="mb-1.5 block text-xs font-bold text-white">
+                Serviço para {n.label.toLowerCase()}
+              </label>
+              <select
+                id={`svc-${n.id}`}
+                className="field-input !py-2 text-xs"
+                disabled={busy || !services.length}
+                value={data.selected[n.id] ?? ""}
+                onChange={(e) =>
+                  e.target.value &&
+                  post({ action: "set-service", niche: n.id, serviceId: e.target.value }, () => `${n.label}: serviço #${e.target.value} salvo.`)
+                }
+              >
+                <option value="">— escolha um serviço —</option>
+                {data.selected[n.id] && !current && <option value={data.selected[n.id]!}>#{data.selected[n.id]} (não encontrado)</option>}
+                {services.map((s) => (
+                  <option key={s.service} value={s.service}>
+                    #{s.service} · {s.rate.toFixed(2)}/1k · {num(s.min)}–{num(s.max)} · {s.name.slice(0, 70)}
+                  </option>
+                ))}
+              </select>
+              {current ? (
+                <p className="mt-2 text-[11px] text-white/55">
+                  {current.category} · {current.rate.toFixed(2)} {currency} por 1.000 · mín {num(current.min)} · máx {num(current.max)}
+                  {/R\d+|AR\d+/.test(current.name) ? " · com garantia de reposição" : " · sem garantia de reposição"}
+                  {current.cancel ? " · aceita cancelar" : ""}
+                </p>
+              ) : (
+                <p className="mt-2 text-[11px] text-amber-300">Sem serviço: pedidos pagos ficam com erro até você escolher um.</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {services.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-xs font-bold text-white/70">Custo x preço de cada plano</summary>
+          <div className="mt-2 mb-2 flex items-center gap-2 text-xs text-white/60">
+            <label htmlFor="usd-brl">Dólar (R$)</label>
+            <input
+              id="usd-brl"
+              type="number"
+              step="0.01"
+              value={usdBrl}
+              onChange={(e) => setUsdBrl(Number(e.target.value) || 0)}
+              className="field-input !w-24 !py-1 text-xs"
+            />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="text-white/45">
+                <tr className="text-left">
+                  <th className="py-1.5 pr-3">Plano</th>
+                  <th className="pr-3">Preço</th>
+                  {NICHES.map((n) => (
+                    <th key={n.id} className="pr-3">Custo {n.id === "nichado" ? "nichado" : "misto"}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {PLAN_REGISTRY.map((p) => (
+                  <tr key={p.slug} className="border-t border-white/5">
+                    <td className="py-1.5 pr-3 font-bold">{num(p.followers)}</td>
+                    <td className="tabular pr-3">{usd(p.price)} <span className="text-white/40">≈ R$ {(p.price * usdBrl).toFixed(2)}</span></td>
+                    {NICHES.map((n) => {
+                      const svc = services.find((s) => String(s.service) === data.selected[n.id]);
+                      if (!svc) return <td key={n.id} className="pr-3 text-white/40">—</td>;
+                      const cost = (p.followers / 1000) * svc.rate;
+                      const margin = p.price * usdBrl - cost;
+                      return (
+                        <td key={n.id} className="tabular pr-3">
+                          {cost.toFixed(2)} {currency}{" "}
+                          <span className={margin > 0 ? "text-emerald-400" : "text-red-300"}>
+                            ({margin >= 0 ? "+" : ""}
+                            {margin.toFixed(2)})
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-[10px] text-white/40">Margem bruta, sem taxas da PerfectPay. Preço do serviço na moeda da sua conta Machine SMM.</p>
+        </details>
+      )}
+    </Card>
   );
 }
