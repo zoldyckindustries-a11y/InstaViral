@@ -386,7 +386,7 @@ export function System() {
             ))}
           </ul>
           <p className="mt-4 text-[11px] text-white/40">
-            Para configurar: <code>npx cf workers secrets update NOME --worker instaflash</code>. Os valores nunca aparecem aqui.
+            Para configurar: <code>npx cf workers secrets update NOME --worker instaflashx</code>. Os valores nunca aparecem aqui.
           </p>
         </Card>
 

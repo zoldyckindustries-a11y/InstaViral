@@ -2,7 +2,7 @@
 
 Funil de venda de seguidores em vinext (API do Next.js sobre Vite), rodando em Cloudflare Workers com D1.
 
-Produção: https://instaflash.zoldyckindustries.workers.dev (admin em `/admin`)
+Produção: https://instaflashx.zoldyckindustries.workers.dev (admin em `/admin`)
 
 ## Comandos
 
@@ -27,7 +27,7 @@ Só os secrets declarados em `cloudflare.config.ts` são carregados no `npm run 
 
 ## Secrets
 
-Adicionar em: painel da Cloudflare → Workers & Pages → `instaflash` → Settings → Variables and Secrets (tipo **Secret**).
+Adicionar em: painel da Cloudflare → Workers & Pages → `instaflashx` → Settings → Variables and Secrets (tipo **Secret**).
 
 | Nome | Para quê |
 |---|---|

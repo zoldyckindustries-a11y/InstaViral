@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "instaflash",
+    name: "instaflashx",
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
@@ -15,7 +15,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       DB: bindings.d1({ name: "instaflash-db" }),
       // troque quando ligar o domínio próprio (usado nos links dos emails)
-      SITE_URL: bindings.text("https://instaflash.zoldyckindustries.workers.dev"),
+      SITE_URL: bindings.text("https://instaflashx.zoldyckindustries.workers.dev"),
       // obrigatórios; os demais secrets (Resend, Machine SMM, HikerAPI...) são opcionais e adicionados depois
       ADMIN_PASSWORD: bindings.secret(),
       CENTERPAG_WEBHOOK_TOKEN: bindings.secret(),
