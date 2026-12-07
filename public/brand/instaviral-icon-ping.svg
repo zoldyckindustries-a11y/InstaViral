@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="InstaViral"><defs>
+<linearGradient id="tmping" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#a24bfa"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient>
+<radialGradient id="hmping" cx="14" cy="8" r="46" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="wmping" x1="2379" y1="0" x2="4494" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#a24bfa"/><stop offset=".5" stop-color="#ec4899"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient>
+</defs><rect width="64" height="64" rx="16" fill="url(#tmping)"/><rect width="64" height="64" rx="16" fill="url(#hmping)"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><rect x="26" y="35" width="12" height="20" rx="6" fill="#ffffff"/><circle cx="32" cy="21" r="6" fill="#ffffff"/><circle cx="32" cy="21" r="11.5" fill="none" stroke="#ffffff" stroke-width="2.75" opacity=".85"/></svg>

@@ -3,6 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { formatCount, type IgProfile } from "@/lib/ig-profile";
 import type { Niche, Plan } from "@/lib/plans";
+import {
+  ArrowRightIcon,
+  BadgeCheckIcon,
+  BoltIcon,
+  CheckIcon,
+  LockIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+} from "./Icons";
+import { PaymentBadges } from "./PlatformIcons";
 import ProfileAvatar from "./ProfileAvatar";
 
 type PublicPlan = Pick<Plan, "slug" | "followers" | "price">;
@@ -31,7 +41,8 @@ export default function CheckoutModal({
 
   const now = profile?.followers ?? null;
   const after = now != null ? now + plan.followers : null;
-  const fillPct = now != null && after ? Math.max(8, Math.round((now / after) * 100)) : 60;
+  // Base proportion for the muted "now" segment; the rest (to 100%) is the bright growth boost
+  const basePct = now != null && after ? Math.min(82, Math.max(10, Math.round((now / after) * 100))) : 25;
 
   useEffect(() => {
     emailRef.current?.focus();
@@ -73,31 +84,38 @@ export default function CheckoutModal({
       role="dialog"
       aria-modal="true"
       aria-label="Complete your order"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-md sm:items-center sm:p-4"
       onClick={(e) => e.target === e.currentTarget && !busy && onClose()}
     >
       <form
         onSubmit={submit}
-        className="animate-pop-in relative max-h-[95vh] w-full max-w-[400px] overflow-y-auto rounded-t-3xl border border-white/10 bg-[#1a1230] px-6 pt-6 pb-5 text-white shadow-2xl sm:rounded-3xl"
+        className="glass-panel-featured animate-pop-in relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-t-3xl px-5 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-white shadow-2xl sm:rounded-3xl sm:px-6 sm:pt-6 sm:pb-5"
       >
+        <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-4 cursor-pointer text-xl text-[#a78bfa] hover:text-white"
+          className="absolute top-3.5 right-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-lg text-white/65 transition hover:border-white/25 hover:text-white"
         >
           ×
         </button>
 
         {/* Perfil */}
-        <div className="flex items-center justify-center gap-3.5">
-          {profile ? <ProfileAvatar profile={profile} size="h-16 w-16" /> : <div className="h-16 w-16 rounded-full bg-white/10" />}
+        <div className="flex items-center justify-center gap-3.5 pr-6">
+          {profile ? (
+            <ProfileAvatar profile={profile} size="h-14 w-14" />
+          ) : (
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-600/40 to-pink-500/40 text-base font-extrabold text-white">
+              {username.slice(0, 1).toUpperCase()}
+            </div>
+          )}
           <div className="min-w-0">
-            <p className="flex items-center gap-1 truncate text-lg font-extrabold">
+            <p className="flex items-center gap-1.5 truncate text-base font-extrabold text-white">
               {profile?.fullName || `@${username}`}
-              {profile?.verified && <span className="text-emerald-400">✓</span>}
+              {profile?.verified && <BadgeCheckIcon className="h-4 w-4 shrink-0 text-sky-400" />}
             </p>
-            <p className="truncate text-sm text-white/60">
+            <p className="truncate text-xs font-medium text-white/55">
               @{username}
               {now != null && <> · {formatCount(now)} followers</>}
             </p>
@@ -105,65 +123,78 @@ export default function CheckoutModal({
         </div>
 
         {/* Pacote */}
-        <div className="mt-4 rounded-2xl border border-pink-500/30 bg-gradient-to-r from-[#2a1440] to-[#3a1230] px-4 py-3.5">
-          <p className="flex items-center gap-2 text-xl font-extrabold">
-            <span aria-hidden="true">🚀</span>
-            <span className="bg-gradient-to-r from-[#c084fc] to-[#f97316] bg-clip-text text-transparent">
-              +{plan.followers.toLocaleString("en-US")} followers
-            </span>
-          </p>
-          <div className="mt-1 flex items-baseline justify-between">
-            <p className="text-sm text-white/75">
-              {after != null ? (
-                <>
-                  You&apos;ll have <strong className="text-white">{formatCount(after)}</strong>
-                </>
-              ) : (
-                niche === "nichado" ? "Niche-targeted followers" : "Real followers"
-              )}
+        <div className="mt-4 rounded-2xl border border-pink-500/30 bg-gradient-to-r from-[#24123b] via-[#2c1238] to-[#34152a] px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-lg font-extrabold">
+              <SparklesIcon className="h-4 w-4 text-pink-400" />
+              <span className="bg-gradient-to-r from-[#c084fc] via-[#f472b6] to-[#fb923c] bg-clip-text text-transparent">
+                +{plan.followers.toLocaleString("en-US")} followers
+              </span>
             </p>
-            <p className="tabular text-2xl font-extrabold text-[#f97316]">${plan.price.toFixed(2)}</p>
+            <p className="tabular text-2xl font-extrabold text-white">${plan.price.toFixed(2)}</p>
           </div>
+          <p className="mt-1 text-xs font-medium text-white/70">
+            {after != null ? (
+              <>
+                Projected total: <strong className="text-white">{formatCount(after)} followers</strong> ·{" "}
+                {niche === "nichado" ? "Niche-targeted" : "Real followers"}
+              </>
+            ) : niche === "nichado" ? (
+              "Niche-targeted real followers · One-time USD"
+            ) : (
+              "Real active followers · One-time USD"
+            )}
+          </p>
+
+          {/* Barra Now -> After intuitiva (base + boost até 100%) */}
+          {now != null && after != null && (
+            <div className="mt-3">
+              <div className="flex items-center justify-between text-[10px] font-bold tracking-wide uppercase">
+                <span className="text-white/50">Now: {formatCount(now)}</span>
+                <span className="text-pink-300">After: {formatCount(after)}</span>
+              </div>
+              <div className="mt-1.5 flex h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-full bg-white/25" style={{ width: `${basePct}%` }} />
+                <div
+                  className="h-full bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316]"
+                  style={{ width: `${100 - basePct}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Agora x depois */}
-        {now != null && after != null && (
-          <div className="mx-auto mt-3 w-40 text-center">
-            <p className="text-[10px] font-bold tracking-wide text-white/60 uppercase">
-              Now: {formatCount(now)} · <span className="text-[#c084fc]">After: {formatCount(after)}</span>
-            </p>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#a855f7] to-[#ec4899]" style={{ width: `${fillPct}%` }} />
-            </div>
-          </div>
-        )}
-
         {/* Garantias */}
-        <div className="mt-4 flex justify-center gap-1.5">
+        <div className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
           {[
-            ["⚡", "24h", "Delivery"],
-            ["🔒", "No password", "needed"],
-            ["🛡️", "30-day", "Guarantee"],
-          ].map(([icon, title, sub]) => (
-            <div key={title} className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-center">
-              <p className="text-sm" aria-hidden="true">{icon}</p>
-              <p className="text-[11px] font-bold">{title}</p>
-              <p className="text-[9px] text-white/50">{sub}</p>
+            { icon: BoltIcon, title: "24h Start", sub: "Fast delivery", color: "text-amber-300" },
+            { icon: LockIcon, title: "No Password", sub: "100% safe", color: "text-purple-300" },
+            { icon: ShieldCheckIcon, title: "30-Day", sub: "Guarantee", color: "text-emerald-300" },
+          ].map(({ icon: Icon, title, sub, color }) => (
+            <div
+              key={title}
+              className="flex flex-col items-center rounded-xl border border-white/10 bg-white/[0.03] px-1.5 py-2.5 text-center sm:px-2"
+            >
+              <Icon className={`h-4 w-4 ${color}`} />
+              <p className="mt-1 text-[10.5px] font-bold text-white sm:text-[11px]">{title}</p>
+              <p className="text-[9px] text-white/50 sm:text-[9.5px]">{sub}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.07] px-3.5 py-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold">✓</span>
+        <div className="mt-3.5 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.07] px-3.5 py-2.5">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-400/30">
+            <CheckIcon className="h-3.5 w-3.5" />
+          </span>
           <div>
-            <p className="text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase">One-time payment</p>
-            <p className="text-xs font-semibold">Pay once. No subscription. No recurring charges.</p>
+            <p className="text-[10px] font-extrabold tracking-wider text-emerald-300 uppercase">One-time payment</p>
+            <p className="text-xs font-medium text-white/85">Pay once. No subscription. No recurring charges.</p>
           </div>
         </div>
 
         {/* Email */}
-        <label htmlFor="checkout-email" className="mt-5 block text-sm font-bold">
-          Email address <span className="text-pink-500">*</span>
+        <label htmlFor="checkout-email" className="mt-4 block text-xs font-bold tracking-wide text-white/90 uppercase">
+          Order confirmation email <span className="text-pink-400">*</span>
         </label>
         <input
           ref={emailRef}
@@ -174,36 +205,49 @@ export default function CheckoutModal({
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
           autoComplete="email"
-          className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3.5 text-base outline-none placeholder:text-white/35 focus:border-pink-500/70"
+          className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/35 px-4 py-3.5 text-base text-white outline-none transition placeholder:text-white/30 focus:border-pink-500/70 focus:ring-2 focus:ring-pink-500/20"
         />
-        <p className="mt-1.5 text-[11px] text-white/45">
-          Required to deliver your order. Use this same email at checkout. No spam.
+        <p className="mt-1.5 text-[11px] leading-relaxed text-white/45">
+          Use this same email at checkout so your order links automatically. Zero spam.
         </p>
 
         <label className="mt-3 flex cursor-pointer items-start gap-2 text-[11px] text-white/55">
-          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 accent-[#a855f7]" />
-          By proceeding you agree to receive emails about your order.
+          <input
+            type="checkbox"
+            required
+            checked={agree}
+            onChange={(e) => setAgree(e.target.checked)}
+            className="mt-0.5 accent-[#ec4899]"
+          />
+          By proceeding you agree to receive delivery updates about your order.
         </label>
 
-        <p className="mt-4 text-center text-xs font-semibold text-white/50">💳 Card payment · Instant approval</p>
-
-        {error && <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}
+        {error && (
+          <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={busy || !agree}
-          className="mt-4 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#7c3aed] via-[#ec4899] to-[#f97316] py-4 text-base font-extrabold shadow-[0_10px_30px_rgba(236,72,153,0.3)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-gradient-cta btn-sheen mt-4 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:py-4 sm:text-base"
         >
-          {busy ? "Opening secure checkout…" : "Yes, grow my account →"}
+          {busy ? "Opening secure checkout…" : "Continue to secure checkout"}
+          {!busy && <ArrowRightIcon className="h-4 w-4" />}
         </button>
-        <button
-          type="button"
-          onClick={onChangeProfile}
-          disabled={busy}
-          className="mt-2.5 w-full cursor-pointer rounded-full border border-[#7c3aed]/50 py-3 text-sm font-bold transition hover:bg-white/[0.05]"
-        >
-          ← Change @
-        </button>
+
+        <div className="mt-3.5 flex flex-col items-center gap-2">
+          <PaymentBadges />
+          <button
+            type="button"
+            onClick={onChangeProfile}
+            disabled={busy}
+            className="cursor-pointer text-xs font-medium text-white/50 underline-offset-2 transition hover:text-white hover:underline disabled:opacity-40"
+          >
+            Wrong account? Change @{username}
+          </button>
+        </div>
       </form>
     </div>
   );

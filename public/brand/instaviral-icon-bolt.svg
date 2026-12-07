@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="InstaViral"><defs>
+<linearGradient id="tmbolt" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#a24bfa"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient>
+<radialGradient id="hmbolt" cx="14" cy="8" r="46" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="wmbolt" x1="2379" y1="0" x2="4494" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#a24bfa"/><stop offset=".5" stop-color="#ec4899"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient>
+</defs><rect width="64" height="64" rx="16" fill="url(#tmbolt)"/><rect width="64" height="64" rx="16" fill="url(#hmbolt)"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><path d="M38 7 15 37h14.5L25 57l24-31H34.5L38 7Z" fill="#ffffff" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/></svg>

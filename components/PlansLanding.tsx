@@ -4,8 +4,27 @@ import { useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { formatCount, type IgProfile } from "@/lib/ig-profile";
 import type { Niche, Plan } from "@/lib/plans";
-import { BrandHexMark } from "./BrandLogo";
+import BrandLogo, { BrandHexMark } from "./BrandLogo";
 import CheckoutModal from "./CheckoutModal";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  BadgeCheckIcon,
+  BoltIcon,
+  CheckIcon,
+  ClockIcon,
+  FlameIcon,
+  GlobeIcon,
+  HeartIcon,
+  LockIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  StarIcon,
+  TargetIcon,
+  TrendingUpIcon,
+  UsersIcon,
+} from "./Icons";
+import { InstagramIcon, PaymentBadges, TrustStars } from "./PlatformIcons";
 import ProfileAvatar from "./ProfileAvatar";
 
 type PublicPlan = Pick<Plan, "slug" | "followers" | "price">;
@@ -13,60 +32,133 @@ type PublicPlan = Pick<Plan, "slug" | "followers" | "price">;
 const HERO_SLUG = "10k";
 const META_ADS_PER_10K = 800; // estimativa do custo de anúncio para 10 mil seguidores
 
-const TIERS: Record<string, { name: string; badge?: "popular" | "deal" }> = {
-  "2k": { name: "Starter" },
-  "6k": { name: "Growth" },
-  "10k": { name: "Pro" },
-  "20k": { name: "Authority", badge: "popular" },
-  "40k": { name: "Influencer" },
-  "100k": { name: "Scale", badge: "deal" },
-  "200k": { name: "Dominance" },
-  "400k": { name: "Ultimate" },
+const TIERS: Record<string, { name: string; badge?: "popular" | "deal"; perks: string[] }> = {
+  "2k": {
+    name: "Starter",
+    perks: ["Starts arriving in under 24h", "100% real active profiles", "30-day money-back guarantee"],
+  },
+  "6k": {
+    name: "Growth",
+    perks: ["Starts arriving in under 24h", "100% real active profiles", "30-day money-back guarantee"],
+  },
+  "10k": {
+    name: "Pro",
+    perks: ["Priority delivery queue", "Natural gradual pacing", "30-day money-back guarantee"],
+  },
+  "20k": {
+    name: "Authority",
+    badge: "popular",
+    perks: ["Priority delivery queue", "Natural Explore-friendly pacing", "Dedicated order support"],
+  },
+  "40k": {
+    name: "Influencer",
+    perks: ["Priority delivery queue", "Natural gradual pacing", "Dedicated order support"],
+  },
+  "100k": {
+    name: "Scale",
+    badge: "deal",
+    perks: ["VIP staged delivery batches", "Maximum social proof authority", "Dedicated priority support"],
+  },
+  "200k": {
+    name: "Dominance",
+    perks: ["VIP staged delivery batches", "Maximum social proof authority", "Dedicated priority support"],
+  },
+  "400k": {
+    name: "Ultimate",
+    perks: ["VIP staged delivery batches", "Brand-level authority boost", "Dedicated priority support"],
+  },
 };
 
-const FEATURES = ["100% real followers", "Instant delivery", "No password required", "100% safe & secure"];
+const NICHE_CATEGORIES = [
+  "Business & Finance",
+  "Fitness & Health",
+  "Fashion & Beauty",
+  "Lifestyle & Travel",
+  "Food & Local",
+  "Creators & Art",
+];
 
 const TRUST = [
-  ["Zero account risk", "We never log into your account"],
-  ["24h delivery", "Starts right after payment"],
-  ["30-day guarantee", "Refund if anything goes wrong"],
-  ["Real, active accounts", "No bots"],
-  ["No password ever", "Just your public @username"],
-  ["Secure checkout", "Visa · Mastercard · Amex"],
+  { icon: ShieldCheckIcon, title: "Zero account risk", sub: "We never log into your account" },
+  { icon: BoltIcon, title: "24h delivery start", sub: "Begins right after checkout" },
+  { icon: CheckIcon, title: "30-day guarantee", sub: "Full refund if anything goes wrong" },
+  { icon: UsersIcon, title: "Real, active accounts", sub: "Authentic profiles, never empty bots" },
+  { icon: LockIcon, title: "No password ever", sub: "Only your public @username" },
+  { icon: SparklesIcon, title: "One-time payment", sub: "Zero subscriptions or hidden fees" },
+];
+
+const REVIEWS = [
+  {
+    name: "Daniel R.",
+    role: "Agency Founder · Austin, TX",
+    pack: "+20k Niche Followers",
+    photo: "/images/social/creator-office.jpg",
+    photoPos: "object-[50%_26%]",
+    quote:
+      "We used to burn $600+ a month on Meta Ads just to look credible to cold traffic. Within 24 hours our profile jumped by 20k and our DM inquiries spiked the same week.",
+  },
+  {
+    name: "Chloe M.",
+    role: "Lifestyle & UGC Creator · Miami, FL",
+    pack: "+10k Real Followers",
+    photo: "/images/social/creator-couch.jpg",
+    photoPos: "object-[50%_28%]",
+    quote:
+      "Landed two paid brand collabs right after crossing 10k. Brands literally check your follower count first — setup took 30 seconds with zero password.",
+  },
+  {
+    name: "Maya K.",
+    role: "Brand Strategist · London, UK",
+    pack: "+6k Niche Followers",
+    photo: "/images/social/creator-phone.jpg",
+    photoPos: "object-[50%_14%]",
+    quote:
+      "Ordered straight from my phone in less than a minute. Followers started rolling in smoothly that same day and our new posts immediately got more profile visits.",
+  },
 ];
 
 const FAQ = [
   [
     "Will it actually arrive? Is this a scam?",
-    "Yes, it arrives. Followers start arriving within 24 hours after you complete your order, and you get an email confirmation with your order ID. If anything goes wrong, you're covered by our 30-day money-back guarantee.",
+    "Yes, it arrives. Followers begin arriving within 24 hours after payment clears, and you receive an email confirmation with your Order ID. If anything goes wrong, you're protected by our 30-day money-back guarantee.",
   ],
   [
     "Are these real followers or just bots?",
-    "They are real, active accounts — not empty bot profiles. Niche-targeted plans match followers to your profile's topic.",
+    "They are real, active accounts — not empty bot profiles. Niche-targeted plans align followers with your profile's topic for stronger social proof and relevance.",
   ],
   [
     "Will my Instagram account get banned or shadowbanned?",
-    "We never ask for your password or log into your account — we only need your public @username. Delivery happens gradually to keep your growth natural.",
+    "No. We never ask for your password or access your login — we only need your public @username. Delivery happens gradually to keep your growth curve natural.",
   ],
   [
     "What if my followers drop after delivery?",
-    "Some natural fluctuation is normal on Instagram. If something is wrong with your order, reply to your confirmation email and our team will help you.",
+    "Minor natural fluctuation is normal on Instagram. If anything looks off with your order, simply reply to your confirmation email and our support team will take care of you.",
   ],
-  ["Do I need to give you my Instagram password?", "Never. We only need your public @username. Keep your profile public until delivery is complete."],
-  ["Is this a subscription? Will I be charged again?", "No. Every plan is a one-time payment. You will never be charged again unless you place a new order."],
+  [
+    "Do I need to give you my Instagram password?",
+    "Never. We only need your public @username. Just keep your profile set to public until delivery finishes.",
+  ],
+  [
+    "Is this a subscription? Will I be charged again?",
+    "No. Every package is a single one-time payment in USD. You will never be billed again unless you place a new order.",
+  ],
 ];
 
-const TILES = [
-  "from-[#a855f7] to-[#ec4899]",
-  "from-[#f97316] to-[#fb923c]",
-  "from-[#6366f1] to-[#4f46e5]",
-  "from-[#ec4899] to-[#f97316]",
-  "from-[#7c3aed] to-[#6366f1]",
-  "from-[#f97316] to-[#ef4444]",
+const PREVIEW_FEED = [
+  "/images/feed-1.jpg",
+  "/images/feed-2.jpg",
+  "/images/feed-3.jpg",
+  "/images/feed-4.jpg",
+  "/images/feed-5.jpg",
+  "/images/feed-6.jpg",
 ];
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
-const shortK = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+const shortK = (n: number) => {
+  if (n < 1000) return String(n);
+  const k = n / 1000;
+  return Number.isInteger(k) ? `${k}k` : `${k.toFixed(1)}k`;
+};
 
 export default function PlansLanding({
   plans,
@@ -82,31 +174,59 @@ export default function PlansLanding({
   onChangeProfile: () => void;
 }) {
   const [open, setOpen] = useState(0);
-  const hero = plans.find((p) => p.slug === HERO_SLUG) ?? plans[0];
-  const firstName = (profile?.fullName || "").trim().split(/\s+/)[0];
   const [selected, setSelected] = useState<PublicPlan | null>(null);
-  const typeLabel = niche === "nichado" ? "Niche-Targeted Followers" : "Real Followers";
+  const [selectedCategory, setSelectedCategory] = useState(NICHE_CATEGORIES[0]);
+
+  const hero = plans.find((p) => p.slug === HERO_SLUG) ?? plans[0];
+  const basePer1k = plans[0] ? plans[0].price / (plans[0].followers / 1000) : 7.45;
+  const firstName = (profile?.fullName || "").trim().split(/\s+/)[0];
+  const isTargeted = niche === "nichado";
+  const typeLabel = isTargeted ? "Niche-Targeted Followers" : "Real Followers";
   const metaAds = Math.round((META_ADS_PER_10K * hero.followers) / 10_000);
+  const currentFollowers = profile?.followers ?? null;
+  const projectedHeroFollowers = currentFollowers != null ? currentFollowers + hero.followers : null;
+  const minPrice = Math.min(...plans.map((p) => p.price));
 
   return (
-    <div className="min-h-screen bg-[#0b0814] text-white">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#08050f] text-white">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0b0814]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-3.5">
-          <div className="flex items-center gap-6">
-            <button type="button" onClick={onChangeProfile} className="cursor-pointer text-sm text-white/70 hover:text-white">
-              ← Back
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#08050f]/88 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-5">
+            <button
+              type="button"
+              onClick={onChangeProfile}
+              aria-label="Change Instagram username"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold text-white/75 transition hover:border-white/20 hover:text-white sm:px-3"
+            >
+              <ArrowLeftIcon className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Change @</span>
             </button>
-            <a href="/" aria-label={BRAND.name}>
-              <BrandHexMark className="h-8 w-8" />
-            </a>
+            <div className="shrink-0">
+              <BrandLogo className="h-[22px] w-auto sm:h-7" />
+            </div>
           </div>
-          <nav className="flex items-center gap-6 text-sm font-semibold text-white/75">
-            <a href="#how" className="hidden hover:text-white sm:inline">How It Works</a>
-            <a href="#plans" className="hidden hover:text-white sm:inline">Plans</a>
-            <a href="#faq" className="hidden hover:text-white sm:inline">FAQ</a>
-            <a href="#plans" className="rounded-full bg-white px-5 py-2 font-bold text-[#ec4899] transition hover:bg-white/90">
-              See Plans
+
+          <nav className="flex shrink-0 items-center gap-6 text-sm font-semibold text-white/70">
+            <a href="#how" className="hidden transition hover:text-white md:inline">
+              How It Works
+            </a>
+            <a href="#plans" className="hidden transition hover:text-white md:inline">
+              Packages
+            </a>
+            <a href="#reviews" className="hidden transition hover:text-white md:inline">
+              Reviews
+            </a>
+            <a href="#faq" className="hidden transition hover:text-white md:inline">
+              FAQ
+            </a>
+            <a
+              href="#plans"
+              className="btn-gradient-cta btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-extrabold text-white sm:px-5 sm:text-sm"
+            >
+              <span className="sm:hidden">Plans</span>
+              <span className="hidden sm:inline">See Packages</span>
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </a>
           </nav>
         </div>
@@ -115,92 +235,180 @@ export default function PlansLanding({
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-0 h-[600px] w-[600px] rounded-full bg-fuchsia-700/20 blur-[150px]" />
-          <div className="absolute top-40 right-0 h-[500px] w-[600px] rounded-full bg-orange-600/10 blur-[150px]" />
+          <div className="bg-grid-subtle absolute inset-0 opacity-70" />
+          <div className="absolute -top-40 left-0 h-[560px] w-[560px] rounded-full bg-fuchsia-700/20 blur-[150px]" />
+          <div className="absolute top-32 right-0 h-[480px] w-[560px] rounded-full bg-orange-600/12 blur-[150px]" />
         </div>
-        <div className="relative mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-12 px-5 pt-14 pb-24 lg:grid-cols-2">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> 100% Real &amp; Active Followers
-            </span>
-            <h1 className="mt-5 text-[2.6rem] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-[3.6rem]">
-              {firstName ? `${firstName}, ready` : "Ready"} to add{" "}
-              <span className="bg-gradient-to-r from-[#a855f7] to-[#c084fc] bg-clip-text text-transparent">
-                +{shortK(hero.followers)} real
-              </span>{" "}
-              <span className="bg-gradient-to-r from-[#ec4899] to-[#f97316] bg-clip-text text-transparent">followers</span> to{" "}
-              <span className="bg-gradient-to-r from-[#a855f7] to-[#ec4899] bg-clip-text break-all text-transparent">@{username}?</span>
-            </h1>
-            <p className="mt-6 max-w-[500px] text-lg leading-relaxed text-white/60">
-              No bots. No fakes. Real followers delivered in up to 24h. Your profile will look{" "}
-              <strong className="text-white/90">bigger, more credible</strong> and attract{" "}
-              <strong className="text-white/90">far more visitors</strong> — starting today.
-            </p>
 
-            <div className="mt-8 max-w-[540px] rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-5">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="font-bold">⚡ Meta Ads:</span>
-                <span className="ml-auto font-bold text-red-400 line-through">${metaAds}+</span>
-                <span className="w-32 text-right text-xs text-white/45">for {shortK(hero.followers)} followers</span>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3 text-sm">
-                <span className="font-bold">✨ {BRAND.name}:</span>
-                <span className="ml-auto text-base font-extrabold text-[#c084fc]">{usd(hero.price)}</span>
-                <span className="w-32 text-right text-xs text-white/45">for {shortK(hero.followers)} followers</span>
-              </div>
-              <p className="mt-4 border-t border-white/[0.08] pt-4 text-center text-sm text-white/60">
-                💰 You save <strong className="text-amber-400">{usd(metaAds - hero.price)}+</strong> — same result, 24h delivery
-              </p>
+        <div className="relative mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-10 px-4 pt-8 pb-16 sm:px-5 sm:pt-12 sm:pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pt-16 lg:pb-24">
+          <div>
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 sm:px-3.5 sm:text-xs">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              <span>100% Real &amp; Active · {typeLabel}</span>
             </div>
 
-            <a
-              href="#plans"
-              className="mt-6 flex max-w-[540px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] py-4 text-base font-extrabold shadow-[0_6px_0_rgba(88,28,135,0.6)] transition hover:brightness-110"
-            >
-              🚀 Get my {shortK(hero.followers)} followers
-            </a>
-            <p className="mt-5 max-w-[540px] text-center text-sm text-white/50">
-              🛡️ 30-day refund · 🔒 No password · ⚡ 24h delivery
+            <h1 className="mt-4 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.04em] sm:mt-5 sm:text-[3.45rem]">
+              {firstName ? `${firstName}, ready` : "Ready"} to add{" "}
+              <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
+                +{shortK(hero.followers)} {isTargeted ? "niche" : "real"} followers
+              </span>{" "}
+              to{" "}
+              <span className="break-all text-white underline decoration-pink-500/60 decoration-2 underline-offset-4">
+                @{username}
+              </span>
+              ?
+            </h1>
+
+            <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-white/65 sm:mt-5 sm:text-lg">
+              No bots. No fake profiles. Real followers delivered within 24 hours so your account looks{" "}
+              <strong className="font-semibold text-white">established, credible</strong> and converts{" "}
+              <strong className="font-semibold text-white">more visitors into followers</strong> starting today.
             </p>
+
+            {/* Price Anchor Box */}
+            <div className="glass-panel mt-6 max-w-[540px] rounded-2xl p-4 sm:mt-7 sm:p-5">
+              <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-white/75 sm:gap-2">
+                  <ClockIcon className="h-4 w-4 shrink-0 text-white/45" />
+                  <span className="truncate">Meta Ads avg. cost</span>
+                </span>
+                <div className="shrink-0 whitespace-nowrap text-right">
+                  <span className="tabular font-extrabold text-red-400 line-through">${metaAds}+</span>
+                  <span className="ml-1.5 text-[11px] text-white/40 sm:ml-2 sm:text-xs">for {shortK(hero.followers)}</span>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span className="inline-flex min-w-0 items-center gap-2 font-bold text-white">
+                  <BrandHexMark className="h-4 w-4 shrink-0 rounded-[4px]" />
+                  <span className="truncate">{BRAND.name}</span>
+                </span>
+                <div className="shrink-0 whitespace-nowrap text-right">
+                  <span className="tabular text-base font-extrabold text-emerald-400 sm:text-lg">{usd(hero.price)}</span>
+                  <span className="ml-1.5 text-[11px] text-white/50 sm:ml-2 sm:text-xs">for {shortK(hero.followers)}</span>
+                </div>
+              </div>
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1 border-t border-white/[0.08] pt-3 text-xs sm:mt-4 sm:pt-3.5 sm:text-sm">
+                <span className="font-medium text-white/60">Savings vs paid ads</span>
+                <span className="font-extrabold text-amber-300">
+                  Save {usd(metaAds - hero.price)}+ · 24h delivery
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 max-w-[540px] sm:mt-6">
+              <a
+                href="#plans"
+                className="btn-gradient-cta btn-sheen flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-extrabold text-white sm:py-4 sm:text-base"
+              >
+                Get my +{shortK(hero.followers)} followers now
+                <ArrowRightIcon className="h-4 w-4" />
+              </a>
+              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11.5px] font-medium text-white/55 sm:mt-4 sm:gap-x-5 sm:text-xs">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                  30-day guarantee
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <LockIcon className="h-3.5 w-3.5 text-purple-300" />
+                  No password
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <BoltIcon className="h-3.5 w-3.5 text-amber-400" />
+                  24h delivery
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Cartão do perfil */}
-          <div className="relative mx-auto w-full max-w-[300px] lg:mr-24">
-            <span className="absolute -top-4 -right-6 z-10 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold shadow-lg">
-              ✅ +{hero.followers.toLocaleString("en-US")} followers
-            </span>
-            <span className="absolute top-[120px] -left-10 z-10 rounded-full border border-white/10 bg-[#14101f] px-4 py-2 text-sm font-bold shadow-lg">
-              ❤️ +1,200 likes
-            </span>
-            <span className="absolute top-[200px] -right-4 z-10 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold shadow-lg">
-              ✅ Delivery complete!
-            </span>
-            <div className="-rotate-3 overflow-hidden rounded-3xl border border-white/10 bg-[#17122a] shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
-              <div className="flex items-center gap-3 p-4">
-                {profile ? <ProfileAvatar profile={profile} size="h-14 w-14" /> : <div className="h-14 w-14 rounded-full bg-white/10" />}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-extrabold">@{username}</p>
-                  <div className="mt-1 grid grid-cols-3 gap-1 text-center">
-                    <div>
-                      <p className="tabular text-xs font-extrabold text-[#c084fc]">
-                        {profile?.followers != null ? profile.followers.toLocaleString("en-US") : "—"}
-                      </p>
-                      <p className="text-[9px] text-white/50">Followers</p>
+          {/* Personalized Before -> After Profile Card */}
+          <div className="relative mx-auto w-full max-w-[320px] pt-3 sm:max-w-[330px] sm:pt-0">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-purple-600/25 via-pink-500/20 to-orange-500/15 blur-[60px]"
+            />
+
+            {/* Floating Growth Badges — kept inside viewport on mobile */}
+            <div className="animate-float-slow absolute top-0 right-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[#0e1f1c]/95 px-3 py-1.5 text-[11px] font-extrabold text-emerald-300 shadow-xl backdrop-blur-md sm:-top-4 sm:-right-6 sm:gap-2 sm:px-3.5 sm:text-xs">
+              <CheckIcon className="h-3.5 w-3.5" />
+              +{hero.followers.toLocaleString("en-US")} followers
+            </div>
+
+            <div className="animate-float-alt hidden sm:inline-flex absolute top-[148px] -left-8 z-20 items-center gap-2 rounded-full border border-white/15 bg-[#161026]/95 px-3.5 py-1.5 text-xs font-bold text-white shadow-xl backdrop-blur-md">
+              <HeartIcon className="h-3.5 w-3.5 text-pink-400" />
+              Stronger social proof
+            </div>
+
+            <div className="glass-panel-featured relative z-10 overflow-hidden rounded-3xl">
+              {/* Top Before -> After bar */}
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-[11px] font-semibold">
+                <span className="text-white/55">Growth Projection</span>
+                <span className="inline-flex items-center gap-1 text-emerald-400">
+                  <TrendingUpIcon className="h-3.5 w-3.5" />
+                  24h estimate
+                </span>
+              </div>
+
+              <div className="p-4">
+                <div className="flex items-center gap-3.5">
+                  {profile ? (
+                    <ProfileAvatar profile={profile} size="h-14 w-14" />
+                  ) : (
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-600/40 to-pink-500/40 text-lg font-extrabold text-white">
+                      {username.slice(0, 1).toUpperCase()}
                     </div>
-                    <div>
-                      <p className="tabular text-xs font-extrabold">{profile?.following != null ? formatCount(profile.following) : "—"}</p>
-                      <p className="text-[9px] text-white/50">Following</p>
-                    </div>
-                    <div>
-                      <p className="tabular text-xs font-extrabold">{profile?.posts != null ? formatCount(profile.posts) : "—"}</p>
-                      <p className="text-[9px] text-white/50">Posts</p>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 truncate text-sm font-extrabold text-white">
+                      @{username}
+                      {profile?.verified && <BadgeCheckIcon className="h-3.5 w-3.5 shrink-0 text-sky-400" />}
+                    </p>
+                    <div className="mt-1.5 grid grid-cols-3 gap-1 text-center">
+                      <div>
+                        <p className="tabular text-xs font-extrabold text-pink-300">
+                          {projectedHeroFollowers != null
+                            ? formatCount(projectedHeroFollowers)
+                            : `+${shortK(hero.followers)}`}
+                        </p>
+                        <p className="text-[9.5px] text-white/50">After</p>
+                      </div>
+                      <div>
+                        <p className="tabular text-xs font-extrabold text-white/85">
+                          {profile?.following != null ? formatCount(profile.following) : "—"}
+                        </p>
+                        <p className="text-[9.5px] text-white/50">Following</p>
+                      </div>
+                      <div>
+                        <p className="tabular text-xs font-extrabold text-white/85">
+                          {profile?.posts != null ? formatCount(profile.posts) : "—"}
+                        </p>
+                        <p className="text-[9.5px] text-white/50">Posts</p>
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Before -> After highlight strip */}
+                {currentFollowers != null && projectedHeroFollowers != null && (
+                  <div className="mt-4 flex items-center justify-between rounded-xl border border-pink-500/25 bg-pink-500/[0.08] px-3.5 py-2.5 text-xs">
+                    <div>
+                      <p className="text-[10px] font-medium text-white/50 uppercase">Now</p>
+                      <p className="tabular font-bold text-white/80">{formatCount(currentFollowers)}</p>
+                    </div>
+                    <ArrowRightIcon className="h-4 w-4 text-pink-400" />
+                    <div className="text-right">
+                      <p className="text-[10px] font-bold text-pink-300 uppercase">Projected</p>
+                      <p className="tabular text-sm font-extrabold text-white">{formatCount(projectedHeroFollowers)}</p>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="grid grid-cols-3 gap-1">
-                {TILES.map((t, i) => (
-                  <div key={i} className={`aspect-square bg-gradient-to-br ${t}`} />
+
+              <div className="grid grid-cols-3 gap-0.5 border-t border-white/[0.08] opacity-85">
+                {PREVIEW_FEED.map((src, i) => (
+                  <img key={src} src={src} alt={`Profile preview tile ${i + 1}`} className="aspect-square w-full object-cover" />
                 ))}
               </div>
             </div>
@@ -209,36 +417,49 @@ export default function PlansLanding({
       </section>
 
       {/* Como funciona */}
-      <section id="how" className="scroll-mt-20 bg-[#09070f] px-5 py-24">
+      <section id="how" className="scroll-mt-20 border-t border-white/[0.06] bg-[#0a0713] px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1180px]">
-          <p className="font-mono text-xs tracking-widest text-[#a78bfa] uppercase">// How it works</p>
-          <h2 className="mt-5 text-5xl leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-6xl">
-            From zero to
-            <br />
-            growing
-            <br />
-            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text font-serif font-normal tracking-normal text-transparent italic">
+          <p className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#a78bfa] uppercase">
+            // How it works
+          </p>
+          <h2 className="mt-4 text-4xl leading-[1.06] font-extrabold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
+            From zero to growing{" "}
+            <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
               in 3 steps.
             </span>
           </h2>
-          <p className="mt-4 text-lg text-white/60">24 hours. Zero hassle. Zero password.</p>
+          <p className="mt-4 text-base text-white/60 sm:text-lg">24 hours. Zero hassle. Zero password.</p>
 
-          <div className="relative mt-20 grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_1fr_0.8fr] md:items-start">
-            <div aria-hidden="true" className="absolute top-[30px] right-0 left-[40%] hidden h-px bg-gradient-to-r from-[#a855f7]/50 to-[#f97316]/60 md:block" />
+          <div className="relative mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
             {[
-              ["00:00", "01", "Pick your plan.", `Eight plans, from 2,000 to 400,000 followers. Pick the one that matches your goal.`, "md:mt-0"],
-              ["00:30", "02", "Drop your @.", "Just your username — no password, ever. Pay once, securely.", "md:mt-10"],
-              ["24:00", "03", "Watch them arrive.", "Real followers, delivered within 24 hours. Done.", "md:mt-20"],
-            ].map(([time, n, title, text, offset]) => (
-              <div key={n} className={`relative ${offset}`}>
-                <span className="ml-6 inline-block border border-white/15 bg-[#0b0814] px-2.5 py-1 font-mono text-[11px] tracking-wider text-white/60">
-                  {time}
-                </span>
-                <div className="rounded-sm border border-[#3b2a6b]/70 bg-[#120c22] px-6 py-7">
-                  <p className="font-mono text-xs text-[#a78bfa]">{n}</p>
-                  <h3 className="mt-4 text-2xl font-extrabold tracking-tight">{title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-white/70">{text}</p>
+              [
+                "00:00",
+                "01",
+                "Pick your package",
+                "Eight flexible plans from 2,000 to 400,000 followers. Choose the tier that fits your growth goal.",
+              ],
+              [
+                "00:30",
+                "02",
+                "Confirm your order",
+                "Your @username is already linked — no password ever required. Complete your one-time USD checkout securely.",
+              ],
+              [
+                "24:00",
+                "03",
+                "Watch them arrive",
+                "Real followers begin arriving within 24 hours at a natural pace, backed by our 30-day guarantee.",
+              ],
+            ].map(([time, n, title, text]) => (
+              <div key={n} className="glass-panel relative rounded-2xl p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-tech text-xs font-semibold text-pink-400">{n}</span>
+                  <span className="font-mono-tech rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/60">
+                    {time}
+                  </span>
                 </div>
+                <h3 className="mt-5 text-xl font-extrabold tracking-tight text-white">{title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-white/65">{text}</p>
               </div>
             ))}
           </div>
@@ -246,173 +467,326 @@ export default function PlansLanding({
       </section>
 
       {/* A diferença */}
-      <section className="bg-[#09070f] px-5 pt-10 pb-28">
+      <section className="bg-[#0a0713] px-5 pt-6 pb-24">
         <div className="mx-auto max-w-[1180px]">
-          <p className="text-center font-mono text-xs tracking-widest text-[#ec4899] uppercase">// The difference</p>
-          <h2 className="mt-5 text-center text-5xl leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-6xl">
-            Real followers
-            <br />
-            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text font-serif font-normal tracking-normal text-transparent italic">
+          <p className="font-mono-tech text-center text-xs font-semibold tracking-[0.18em] text-[#ec4899] uppercase">
+            // The difference
+          </p>
+          <h2 className="mt-4 text-center text-4xl leading-[1.06] font-extrabold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
+            Real followers{" "}
+            <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
               change everything.
             </span>
           </h2>
-          <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
-            <div className="md:border-r md:border-white/[0.08] md:pr-12">
-              <p className="font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">Without {BRAND.name}</p>
-              <ul className="mt-6 space-y-5 text-[17px] text-white/55">
-                <li>A few hundred followers, stuck for months</li>
-                <li>Algorithm hides your posts</li>
-                <li>Profile looks empty, abandoned</li>
-                <li>Visitors leave without following</li>
-                <li>You give up before seeing results</li>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="rounded-3xl border border-white/[0.08] bg-white/[0.02] p-7 sm:p-8">
+              <p className="font-mono-tech text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase">
+                Without {BRAND.name}
+              </p>
+              <ul className="mt-6 space-y-4 text-[15px] text-white/55">
+                {[
+                  "Stuck at a few hundred followers for months",
+                  "Great content gets ignored without social proof",
+                  "Profile looks new or untested to cold visitors",
+                  "Brands and buyers skip over smaller accounts",
+                  "Burning hundreds on ads with unpredictable returns",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-xs text-white/40">
+                      ×
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
-            <div className="md:pl-12">
-              <p className="font-mono text-[11px] tracking-[0.2em] text-[#ec4899] uppercase">With {BRAND.name}</p>
-              <ul className="mt-6 space-y-5 text-[17px] font-semibold">
-                <li>
-                  <span className="font-mono text-[#ec4899]">+{hero.followers.toLocaleString("en-US")}</span> followers in 24 hours
-                </li>
-                <li>Social proof works in your favor</li>
-                <li>Profile looks established, trustworthy</li>
-                <li>New visitors follow you too</li>
-                <li>You keep growing organically</li>
+
+            <div className="glass-panel-featured rounded-3xl p-7 sm:p-8">
+              <p className="font-mono-tech text-[11px] font-semibold tracking-[0.2em] text-pink-400 uppercase">
+                With {BRAND.name}
+              </p>
+              <ul className="mt-6 space-y-4 text-[15px] font-semibold text-white">
+                {[
+                  `+${hero.followers.toLocaleString("en-US")} real followers arriving within 24 hours`,
+                  "Instant social proof that works in your favor",
+                  "Established, trustworthy first impression for @{username}".replace("@{username}", `@${username}`),
+                  "Higher follow-back rate from organic profile visitors",
+                  "Faster momentum for brand deals, clients and sales",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-400/30">
+                      <CheckIcon className="h-3 w-3" />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
+            </div>
+          </div>
+
+          {/* Animated Engagement Lift Visual */}
+          <div className="glass-panel mt-8 overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-[11px] font-bold tracking-wider text-pink-300 uppercase">
+                  <SparklesIcon className="h-3.5 w-3.5" />
+                  The Halo Effect
+                </span>
+                <h3 className="mt-4 text-2xl leading-tight font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+                  Real social proof lifts your{" "}
+                  <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
+                    entire profile engagement
+                  </span>
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/65 sm:text-base">
+                  When visitors see an active, established follower count on <strong className="text-white">@{username}</strong>, they trust your content faster — leading to more likes, comments, profile clicks and organic follows on every post you publish.
+                </p>
+
+                <div className="mt-6 grid grid-cols-3 gap-2.5 sm:gap-3">
+                  {[
+                    ["3x", "Trust signal"],
+                    ["24h", "Visible lift"],
+                    ["100%", "Safe & private"],
+                  ].map(([stat, label]) => (
+                    <div
+                      key={label}
+                      className="rounded-2xl border border-white/[0.08] bg-black/30 px-3 py-3 text-center"
+                    >
+                      <p className="tabular text-lg font-extrabold text-pink-300 sm:text-xl">{stat}</p>
+                      <p className="mt-0.5 text-[10.5px] font-medium text-white/55 sm:text-xs">{label}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative mx-auto flex w-full max-w-[290px] items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-purple-600/30 via-pink-500/25 to-orange-500/20 blur-[50px]"
+                />
+                <img
+                  src="/images/social/engagement-demo.webp"
+                  alt="Animated Instagram post receiving real likes, comments and followers"
+                  loading="lazy"
+                  decoding="async"
+                  className="relative z-10 h-auto w-full rounded-2xl object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Planos */}
-      <section id="plans" className="scroll-mt-16 bg-[#110a20] px-5 py-24">
+      <section id="plans" className="scroll-mt-16 border-t border-white/[0.07] bg-[#0f091d] px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1180px]">
           <div className="text-center">
-            <span className="inline-block rounded-full border border-pink-500/30 bg-pink-500/10 px-5 py-1.5 text-xs font-bold tracking-[0.12em] text-pink-400 uppercase">
-              {typeLabel} plans
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/10 px-4 py-1.5 text-xs font-bold tracking-[0.12em] text-pink-300 uppercase">
+              {isTargeted ? <TargetIcon className="h-3.5 w-3.5" /> : <GlobeIcon className="h-3.5 w-3.5" />}
+              {typeLabel}
             </span>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.03em]">Choose your {typeLabel} package</h2>
-            <p className="mx-auto mt-3 max-w-md text-base text-[#a39cc4]">
-              {niche === "nichado"
-                ? "Followers from your niche. Choose the ideal package and start growing now!"
-                : "Real followers delivered fast. Choose the ideal package and start growing now!"}
+
+            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl lg:text-[2.65rem]">
+              Choose your package for <span className="text-pink-400">@{username}</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm text-white/60 sm:text-base">
+              {isTargeted
+                ? "Followers aligned with your niche. One-time payment, no password, 30-day guarantee."
+                : "Real followers delivered fast. One-time payment, no password, 30-day guarantee."}
             </p>
-            <a
-              href={`/plans?niche=${niche === "nichado" ? "aleatorio" : "nichado"}&u=${encodeURIComponent(username)}`}
-              className="mt-3 inline-block text-xs font-semibold text-pink-400 underline-offset-2 hover:underline"
-            >
-              Switch to {niche === "nichado" ? "Real Followers" : "Niche-Targeted Followers"}
-            </a>
+
+            {/* Segmented Switcher */}
+            <div className="mt-6 inline-flex rounded-full border border-white/12 bg-black/35 p-1">
+              <a
+                href={`/plans?niche=aleatorio&u=${encodeURIComponent(username)}#plans`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  !isTargeted
+                    ? "bg-white text-[#0b0814] shadow-sm"
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                <GlobeIcon className="h-3.5 w-3.5" />
+                Real Followers
+              </a>
+              <a
+                href={`/plans?niche=nichado&u=${encodeURIComponent(username)}#plans`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  isTargeted
+                    ? "bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] text-white shadow-sm"
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                <TargetIcon className="h-3.5 w-3.5" />
+                Niche-Targeted
+              </a>
+            </div>
           </div>
 
-          {/* Meta Ads x nós */}
-          <div className="mt-10 rounded-2xl border border-white/10 bg-[#0e0919] p-6">
-            <p className="text-center text-sm font-bold tracking-wide text-white/70 uppercase">💡 Why not use Meta Ads?</p>
-            <div className="mt-5 grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-xs font-bold text-white/55">Meta Ads</p>
-                <p className="mt-1 text-xl font-extrabold text-red-400 line-through">${META_ADS_PER_10K}+</p>
-                <p className="text-[11px] text-white/45">for 10,000 followers</p>
-                <ul className="mt-3 space-y-1 text-xs text-white/55">
-                  <li>⏳ Uncertain results</li>
-                  <li>📦 Generic audience</li>
-                  <li>🔧 Requires setup</li>
-                </ul>
-              </div>
-              <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/60">VS</span>
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] p-4">
-                <p className="text-xs font-bold text-emerald-400">{BRAND.name}</p>
-                <p className="mt-1 text-2xl font-extrabold text-emerald-400">{usd(hero.price)}</p>
-                <p className="text-[11px] text-white/45">for 10,000 followers</p>
-                <ul className="mt-3 space-y-1 text-xs text-white/70">
-                  <li>⚡ Delivery in 24h</li>
-                  <li>✅ 100% real followers</li>
-                  <li>✅ Zero setup</li>
-                </ul>
+          {/* Niche Category Selector when Nichado */}
+          {isTargeted && (
+            <div className="glass-panel mx-auto mt-7 max-w-[780px] rounded-2xl p-5 text-center">
+              <p className="text-xs font-bold tracking-wider text-pink-300 uppercase">
+                Select your profile niche for targeting
+              </p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {NICHE_CATEGORIES.map((cat) => {
+                  const active = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        active
+                          ? "border border-pink-400/60 bg-pink-500/20 text-white shadow-[0_0_20px_rgba(236,72,153,0.2)]"
+                          : "border border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            <p className="mt-4 text-center text-sm font-bold text-emerald-400">
-              You save up to {usd(META_ADS_PER_10K - hero.price)}+ per 10,000 followers
-            </p>
-          </div>
+          )}
 
-          {/* Garantia */}
-          <div className="mt-8 rounded-2xl border border-emerald-500/30 bg-[#0d1a1c] p-6">
+          {/* Guarantee Banner */}
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] px-6 py-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-4">
-              <span className="text-4xl" aria-hidden="true">🛡️</span>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+                <ShieldCheckIcon className="h-6 w-6" />
+              </span>
               <div>
-                <p className="text-lg font-extrabold text-emerald-400">30-Day Guarantee</p>
-                <p className="text-sm text-white/60">Not happy? Request a full refund within 30 days</p>
+                <p className="text-base font-extrabold text-emerald-300">30-Day Money-Back Guarantee</p>
+                <p className="text-xs leading-relaxed text-white/65 sm:text-sm">
+                  Not satisfied with your delivery? Request a full refund within 30 days — zero risk.
+                </p>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/70">
-              <span>✅ Zero risk</span>
-              <span>✅ One-time payment</span>
-              <span>✅ Secure checkout</span>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-white/80">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                One-time payment
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                No password
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                24h delivery
+              </span>
             </div>
           </div>
 
-          {/* Cartões */}
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* 8 Pricing Cards */}
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {plans.map((plan) => {
-              const tier = TIERS[plan.slug] ?? { name: plan.slug };
+              const tier = TIERS[plan.slug] ?? {
+                name: plan.slug,
+                perks: ["Starts arriving in under 24h", "100% real active profiles", "30-day money-back guarantee"],
+              };
               const popular = tier.badge === "popular";
               const deal = tier.badge === "deal";
+              const per1k = plan.price / (plan.followers / 1000);
+              const savingsPct = Math.round((1 - per1k / basePer1k) * 100);
+              const projected = currentFollowers != null ? currentFollowers + plan.followers : null;
+
               return (
                 <div
                   key={plan.slug}
-                  className={`relative flex flex-col rounded-3xl bg-[#17112a] p-6 ${
+                  className={`relative flex flex-col rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 sm:p-6 ${
                     popular
-                      ? "border-2 border-[#d946ef] shadow-[0_0_40px_rgba(217,70,239,0.25)]"
+                      ? "glass-panel-featured mt-2 border-2 border-[#d946ef] sm:mt-0"
                       : deal
-                        ? "border-2 border-orange-500"
-                        : "border border-white/10"
+                        ? "glass-panel mt-2 border-2 border-orange-500/80 shadow-[0_20px_50px_-15px_rgba(249,115,22,0.22)] sm:mt-0"
+                        : "glass-panel hover:border-white/20"
                   }`}
                 >
                   {popular && (
-                    <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#a855f7] to-[#f97316] px-4 py-1 text-xs font-extrabold whitespace-nowrap">
-                      ⭐ MOST POPULAR
+                    <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-white shadow-lg">
+                      <StarIcon className="h-3 w-3" />
+                      MOST POPULAR
                     </span>
                   )}
                   {deal && (
-                    <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-orange-500 px-4 py-1 text-xs font-extrabold whitespace-nowrap">
-                      🔥 BEST DEAL
+                    <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-3.5 py-1 text-[11px] font-extrabold tracking-wide text-white shadow-lg">
+                      <FlameIcon className="h-3 w-3" />
+                      BEST VALUE
                     </span>
                   )}
-                  <p className="text-sm font-extrabold tracking-[0.12em] text-[#a39cc4] uppercase">{tier.name}</p>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono-tech text-[11px] font-semibold tracking-[0.14em] text-white/55 uppercase">
+                      {tier.name}
+                    </p>
+                    {savingsPct >= 15 && (
+                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300">
+                        SAVE {savingsPct}%
+                      </span>
+                    )}
+                  </div>
+
                   <p className="mt-3">
-                    <span className="tabular text-3xl font-extrabold">{plan.followers.toLocaleString("en-US")}</span>{" "}
-                    <span className="text-sm font-semibold text-[#a39cc4]">Followers</span>
+                    <span className="tabular text-3xl font-extrabold tracking-tight text-white">
+                      {plan.followers.toLocaleString("en-US")}
+                    </span>{" "}
+                    <span className="text-xs font-semibold text-white/55">Followers</span>
                   </p>
-                  <p className="text-xs text-white/45">{usd(plan.price / (plan.followers / 1000))} per 1,000 followers</p>
-                  <p
-                    className={`tabular mt-3 text-3xl font-extrabold ${
-                      deal
-                        ? "text-orange-400"
-                        : plan.followers >= 10_000
-                          ? "bg-gradient-to-r from-[#a855f7] to-[#ec4899] bg-clip-text text-transparent"
-                          : "text-white"
-                    }`}
-                  >
-                    {usd(plan.price)}
-                  </p>
-                  <ul className="mt-5 flex-1 space-y-2.5 text-sm text-[#b9b2d6]">
-                    {FEATURES.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] text-emerald-400">✓</span>
-                        {f}
+
+                  {projected != null ? (
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-pink-300">
+                      <TrendingUpIcon className="h-3.5 w-3.5" />
+                      You&apos;ll reach <span className="tabular font-extrabold text-white">{formatCount(projected)}</span>
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-white/45">
+                      {usd(per1k)} per 1,000 followers
+                    </p>
+                  )}
+
+                  <div className="mt-4 flex items-baseline justify-between border-y border-white/[0.07] py-3.5">
+                    <p
+                      className={`tabular text-3xl font-extrabold tracking-tight ${
+                        deal
+                          ? "text-orange-400"
+                          : popular
+                            ? "bg-gradient-to-r from-[#c084fc] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent"
+                            : "text-white"
+                      }`}
+                    >
+                      {usd(plan.price)}
+                    </p>
+                    <span className="text-[11px] font-medium text-white/45">
+                      {usd(per1k)} / 1k
+                    </span>
+                  </div>
+
+                  <ul className="mt-4 flex-1 space-y-2.5 text-xs text-white/75">
+                    {tier.perks.map((perk) => (
+                      <li key={perk} className="flex items-center gap-2.5">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+                          <CheckIcon className="h-2.5 w-2.5" />
+                        </span>
+                        <span>{perk}</span>
                       </li>
                     ))}
                   </ul>
+
                   <button
                     type="button"
                     onClick={() => setSelected(plan)}
-                    className={`mt-6 cursor-pointer rounded-full py-3 text-center text-sm font-extrabold transition hover:brightness-110 ${
+                    className={`btn-sheen mt-6 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full py-3 text-center text-sm font-extrabold text-white transition hover:brightness-110 ${
                       deal
-                        ? "bg-gradient-to-r from-orange-500 to-amber-500"
-                        : "bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316]"
+                        ? "bg-gradient-to-r from-orange-500 to-amber-500 shadow-[0_10px_25px_-8px_rgba(249,115,22,0.5)]"
+                        : popular
+                          ? "btn-gradient-cta"
+                          : "border border-white/15 bg-white/[0.07] hover:border-pink-500/50 hover:bg-gradient-to-r hover:from-[#9333ea] hover:via-[#ec4899] hover:to-[#f97316]"
                     }`}
                   >
-                    Get my followers in 24h →
+                    Get {shortK(plan.followers)} followers
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
                   </button>
                 </div>
               );
@@ -421,20 +795,91 @@ export default function PlansLanding({
         </div>
       </section>
 
-      {/* Por que confiar */}
-      <section className="bg-[#09070f] px-5 pt-20 pb-6">
+      {/* Social Proof / Verified Reviews */}
+      <section id="reviews" className="scroll-mt-16 border-t border-white/[0.06] bg-[#090612] px-5 py-20">
         <div className="mx-auto max-w-[1180px]">
-          <p className="text-center font-mono text-xs tracking-widest text-[#a78bfa] uppercase">// Why creators trust {BRAND.name}</p>
-          <div className="mt-8 grid grid-cols-1 border-y border-white/[0.08] sm:grid-cols-3">
-            {TRUST.map(([title, sub], i) => (
+          <div className="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
+            <div>
+              <p className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#a78bfa] uppercase">
+                // Verified Results
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+                Trusted by creators &amp; brands{" "}
+                <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
+                  worldwide.
+                </span>
+              </h2>
+            </div>
+            <div className="glass-panel inline-flex items-center gap-3 rounded-2xl px-4 py-3">
+              <TrustStars />
+              <div className="text-left">
+                <p className="text-sm font-extrabold text-white">4.9 / 5.0 Average</p>
+                <p className="text-[11px] text-white/50">Based on 50,000+ delivered orders</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {REVIEWS.map((r) => (
+              <article key={r.name} className="glass-panel flex flex-col overflow-hidden rounded-3xl">
+                <div className="relative h-[290px] w-full overflow-hidden bg-[#120c20] sm:h-[310px]">
+                  <img
+                    src={r.photo}
+                    alt={`${r.name} showing their growth on ${BRAND.name}`}
+                    loading="lazy"
+                    decoding="async"
+                    className={`h-full w-full object-cover ${r.photoPos} transition duration-500 hover:scale-[1.03]`}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#110c1e] via-[#110c1e]/60 to-transparent"
+                  />
+                  <div className="absolute right-4 bottom-3 left-4 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[#0c1d1a]/90 px-3 py-1 text-[11px] font-extrabold text-emerald-300 backdrop-blur-md">
+                      <CheckIcon className="h-3 w-3" />
+                      {r.pack}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10.5px] font-semibold text-white/90 backdrop-blur-md">
+                      <BadgeCheckIcon className="h-3.5 w-3.5 text-sky-400" />
+                      Verified
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <TrustStars />
+                    <p className="mt-3.5 text-sm leading-relaxed text-white/75">&ldquo;{r.quote}&rdquo;</p>
+                  </div>
+                  <div className="mt-5 border-t border-white/[0.07] pt-3.5">
+                    <p className="text-sm font-bold text-white">{r.name}</p>
+                    <p className="text-[11px] text-white/50">{r.role}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Por que confiar */}
+      <section className="bg-[#090612] px-5 pt-4 pb-10">
+        <div className="mx-auto max-w-[1180px]">
+          <p className="font-mono-tech text-center text-xs font-semibold tracking-[0.18em] text-[#a78bfa] uppercase">
+            // Why creators choose {BRAND.name}
+          </p>
+          <div className="mt-8 grid grid-cols-1 divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+            {TRUST.map(({ icon: Icon, title, sub }, i) => (
               <div
                 key={title}
-                className={`flex items-center gap-3.5 px-5 py-6 ${i % 3 !== 2 ? "sm:border-r sm:border-white/[0.08]" : ""} ${i < 3 ? "sm:border-b sm:border-white/[0.08]" : ""}`}
+                className={`flex items-center gap-4 px-4 py-5 sm:px-5 sm:py-6 ${i % 3 !== 2 ? "lg:border-r lg:border-white/[0.08]" : ""} ${i < 3 ? "lg:border-b lg:border-white/[0.08]" : ""}`}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a855f7] to-[#ec4899] text-xs">✓</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-pink-500/25 bg-gradient-to-br from-purple-500/15 to-pink-500/15 text-pink-300">
+                  <Icon className="h-5 w-5" />
+                </span>
                 <div>
-                  <p className="text-sm font-extrabold">{title}</p>
-                  <p className="text-xs text-white/55">{sub}</p>
+                  <p className="text-sm font-extrabold text-white">{title}</p>
+                  <p className="mt-0.5 text-xs text-white/55">{sub}</p>
                 </div>
               </div>
             ))}
@@ -443,16 +888,16 @@ export default function PlansLanding({
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-16 bg-[#09070f] px-5 pt-24 pb-24">
+      <section id="faq" className="scroll-mt-16 bg-[#090612] px-5 pt-16 pb-24">
         <div className="mx-auto max-w-[760px]">
-          <h2 className="text-center text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">
+          <h2 className="text-center text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
             Still have doubts?{" "}
-            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text font-serif font-normal tracking-normal text-transparent italic">
+            <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
               We get it.
             </span>
           </h2>
-          <p className="mx-auto mt-5 max-w-md text-center text-base text-white/60">
-            Here are the 6 questions everyone asks before buying. Real answers — no fluff.
+          <p className="mx-auto mt-4 max-w-md text-center text-sm text-white/60 sm:text-base">
+            Here are the 6 questions everyone asks before ordering. Straight answers — no fluff.
           </p>
           <div className="mt-10 space-y-3">
             {FAQ.map(([q, a], i) => {
@@ -460,22 +905,31 @@ export default function PlansLanding({
               return (
                 <div
                   key={q}
-                  className={`rounded-2xl border bg-[#140c24] transition ${isOpen ? "border-[#7c3aed]/60 shadow-[0_0_30px_rgba(124,58,237,0.15)]" : "border-white/[0.08]"}`}
+                  className={`rounded-2xl border bg-[#120c21] transition ${
+                    isOpen
+                      ? "border-pink-500/45 shadow-[0_0_32px_rgba(236,72,153,0.12)]"
+                      : "border-white/[0.08] hover:border-white/15"
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpen(isOpen ? -1 : i)}
                     aria-expanded={isOpen}
-                    className="flex w-full cursor-pointer items-center gap-4 px-6 py-5 text-left"
+                    className="flex w-full cursor-pointer items-center gap-3 px-4 py-4 text-left sm:gap-4 sm:px-6 sm:py-5"
                   >
-                    <span className="font-mono text-xs text-[#a78bfa]">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="text-lg font-bold text-[#ec4899]">?</span>
-                    <span className="flex-1 text-[15px] font-bold">{q}</span>
-                    <span className="text-lg text-[#a78bfa]">{isOpen ? "×" : "+"}</span>
+                    <span className="font-mono-tech text-xs font-semibold text-pink-400">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="flex-1 text-sm font-bold text-white sm:text-[15px]">{q}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-sm font-bold text-white/75">
+                      {isOpen ? "−" : "+"}
+                    </span>
                   </button>
                   {isOpen && (
-                    <div className="flex gap-3 px-6 pb-5 text-sm leading-relaxed text-white/75">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-emerald-500 text-[11px]">✓</span>
+                    <div className="flex gap-3 border-t border-white/[0.06] px-4 pt-4 pb-5 text-sm leading-relaxed text-white/70 sm:px-6">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                        <CheckIcon className="h-3 w-3" />
+                      </span>
                       <p>{a}</p>
                     </div>
                   )}
@@ -487,19 +941,30 @@ export default function PlansLanding({
       </section>
 
       {/* CTA final */}
-      <section className="relative overflow-hidden border-t border-pink-500/20 bg-[#0e0b12] px-5 py-24 text-center">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-0 h-[400px] w-[400px] rounded-full bg-fuchsia-800/20 blur-[120px]" />
-        <h2 className="relative text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">
-          Ready to{" "}
-          <span className="bg-gradient-to-r from-[#fbcfe8] via-[#f472b6] to-[#ec4899] bg-clip-text text-transparent">grow on Instagram?</span>
-        </h2>
-        <p className="relative mt-4 text-lg font-semibold text-white/60">Pick your package and see your profile grow in 24 hours</p>
-        <a
-          href="#plans"
-          className="relative mt-10 inline-block rounded-full bg-white px-9 py-4 text-lg font-extrabold text-[#ec4899] transition hover:bg-white/90"
-        >
-          Get my followers now →
-        </a>
+      <section className="relative overflow-hidden border-t border-pink-500/20 bg-[#0d0818] px-5 py-20 text-center sm:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-1/2 h-[360px] w-[540px] -translate-x-1/2 rounded-full bg-fuchsia-700/20 blur-[130px]"
+        />
+        <div className="relative mx-auto max-w-xl">
+          <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
+            Ready to grow{" "}
+            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
+              @{username}
+            </span>
+            ?
+          </h2>
+          <p className="mt-4 text-base text-white/60 sm:text-lg">
+            Pick your package and watch real followers start arriving within 24 hours.
+          </p>
+          <a
+            href="#plans"
+            className="btn-gradient-cta btn-sheen mt-8 inline-flex items-center gap-2 rounded-full px-9 py-4 text-base font-extrabold text-white"
+          >
+            Choose my package now
+            <ArrowRightIcon className="h-4 w-4" />
+          </a>
+        </div>
       </section>
 
       {selected && (
@@ -514,16 +979,51 @@ export default function PlansLanding({
       )}
 
       {/* Rodapé */}
-      <footer className="bg-[#110a20] px-5 py-14 text-center">
-        <BrandHexMark className="mx-auto h-10 w-10" />
-        <p className="mt-4 text-sm text-[#a39cc4]">Instagram growth specialists.</p>
-        <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#9333ea] via-[#ef4444] to-[#f97316] px-5 py-2 text-sm font-bold">
-          📷 {BRAND.handle}
-        </span>
-        <p className="mt-6 text-xs text-white/30">
-          {BRAND.name} is not affiliated with, sponsored by, or endorsed by Instagram or Meta.
-        </p>
+      <footer className="border-t border-white/[0.07] bg-[#07040e] px-5 pt-12 pb-24 sm:pb-12">
+        <div className="mx-auto flex max-w-[1180px] flex-col items-center gap-5 text-center">
+          <div className="flex flex-col items-center gap-3">
+            <BrandHexMark className="h-10 w-10 shadow-lg shadow-pink-500/20" />
+            <BrandLogo variant="wordmark" href="" className="h-5 w-auto" />
+          </div>
+          <p className="text-xs text-white/55">
+            Instagram growth specialists · Support:{" "}
+            <a href={`mailto:${BRAND.replyTo}`} className="text-white/80 underline underline-offset-2 hover:text-white">
+              {BRAND.replyTo}
+            </a>
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-bold text-white/85">
+              <InstagramIcon className="h-4 w-4" />
+              {BRAND.handle}
+            </span>
+            <PaymentBadges />
+          </div>
+          <p className="text-[11px] text-white/30">
+            {BRAND.name} is not affiliated with, sponsored by, or endorsed by Instagram or Meta.
+          </p>
+        </div>
       </footer>
+
+      {/* Sticky Mobile Bottom CTA Bar */}
+      {!selected && (
+        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/12 bg-[#0b0716]/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
+          <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-extrabold text-white">@{username}</p>
+              <p className="text-[11px] font-medium text-emerald-400">
+                From {usd(minPrice)} · 24h delivery
+              </p>
+            </div>
+            <a
+              href="#plans"
+              className="btn-gradient-cta btn-sheen inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold text-white"
+            >
+              Pick Package
+              <ArrowRightIcon className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
