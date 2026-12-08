@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import type { Plan } from "@/lib/plans";
 import {
@@ -161,6 +161,8 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
   const [popKey, setPopKey] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const [chooseInView, setChooseInView] = useState(false);
+  const chooseRef = useRef<HTMLDivElement>(null);
 
   const minPrice = Math.min(...plans.map((p) => p.price));
   const activePreset = BOOST_PRESETS[presetIndex];
@@ -195,6 +197,22 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const el = chooseRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setChooseInView(entry.isIntersecting),
+      { threshold: 0.12 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  function scrollToChoose(event?: React.MouseEvent) {
+    event?.preventDefault();
+    chooseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   function selectPreset(index: number) {
     setPresetIndex(index);
@@ -249,6 +267,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
           >
             <a
               href="#choose-type"
+              onClick={scrollToChoose}
               className="btn-gradient-cta btn-sheen-auto inline-flex min-h-[50px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-extrabold text-white sm:w-auto sm:text-base"
             >
               Choose your follower type
@@ -439,7 +458,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
             Both options deliver 100% real accounts with zero password required. Pick the one that matches your goal:
           </p>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 text-left md:grid-cols-2">
+          <div ref={chooseRef} className="scroll-mt-6 mt-8 grid grid-cols-1 gap-6 text-left md:grid-cols-2">
             {/* Real Followers */}
             <div className="glass-panel flex flex-col overflow-hidden rounded-3xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20">
               <div className="flex items-center justify-center gap-1.5 border-b border-emerald-500/20 bg-emerald-500/[0.09] py-2.5 text-[11px] font-extrabold tracking-[0.14em] text-emerald-300 uppercase">
@@ -676,6 +695,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
               <div className="mt-6">
                 <a
                   href="#choose-type"
+                  onClick={scrollToChoose}
                   className="inline-flex items-center gap-2 text-sm font-bold text-pink-300 transition hover:text-pink-200"
                 >
                   Pick your follower type
@@ -811,8 +831,8 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
         </div>
       </section>
 
-      {/* Sticky Mobile Bottom CTA Bar (appears after scrolling past Hero) */}
-      {showStickyCta && (
+      {/* Sticky Mobile Bottom CTA Bar (appears after scrolling past Hero, hides when choice cards are in view) */}
+      {showStickyCta && !chooseInView && (
         <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/12 bg-[#0b0716]/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div className="min-w-0">
@@ -823,6 +843,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
             </div>
             <a
               href="#choose-type"
+              onClick={scrollToChoose}
               className="btn-gradient-cta inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold text-white"
             >
               Get Started

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { formatCount, type IgProfile } from "@/lib/ig-profile";
 import type { Niche, Plan } from "@/lib/plans";
@@ -182,6 +182,24 @@ export default function PlansLanding({
   const [open, setOpen] = useState(0);
   const [selected, setSelected] = useState<PublicPlan | null>(null);
   const [selectedCategory, setSelectedCategory] = useState(NICHE_CATEGORIES[0]);
+  const [packagesInView, setPackagesInView] = useState(false);
+  const packagesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = packagesRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setPackagesInView(entry.isIntersecting),
+      { threshold: 0.08 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  function scrollToPackages(event?: React.MouseEvent) {
+    event?.preventDefault();
+    packagesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   const hero = plans.find((p) => p.slug === HERO_SLUG) ?? plans[0];
   const basePer1k = plans[0] ? plans[0].price / (plans[0].followers / 1000) : 7.45;
@@ -215,7 +233,7 @@ export default function PlansLanding({
             <a href="#how" className="hidden transition hover:text-white md:inline">
               How It Works
             </a>
-            <a href="#plans" className="hidden transition hover:text-white md:inline">
+            <a href="#packages" onClick={scrollToPackages} className="hidden transition hover:text-white md:inline">
               Packages
             </a>
             <a href="#reviews" className="hidden transition hover:text-white md:inline">
@@ -225,7 +243,8 @@ export default function PlansLanding({
               FAQ
             </a>
             <a
-              href="#plans"
+              href="#packages"
+              onClick={scrollToPackages}
               className="btn-gradient-cta btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold text-white sm:px-5 sm:text-sm"
             >
               <span className="sm:hidden">Plans</span>
@@ -300,7 +319,8 @@ export default function PlansLanding({
 
             <div className="mt-5 max-w-[540px] sm:mt-6">
               <a
-                href="#plans"
+                href="#packages"
+                onClick={scrollToPackages}
                 className="btn-gradient-cta btn-sheen-auto flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-extrabold text-white sm:py-4 sm:text-base"
               >
                 Get my +{shortK(hero.followers)} followers now
@@ -577,7 +597,7 @@ export default function PlansLanding({
       </section>
 
       {/* Planos */}
-      <section id="plans" className="scroll-mt-16 border-t border-white/[0.07] bg-[#0f091d] px-5 py-20 sm:py-24">
+      <section id="plans" className="scroll-mt-16 border-t border-white/[0.07] bg-[#0f091d] px-4 py-12 sm:px-5 sm:py-20">
         <div className="mx-auto max-w-[1180px]">
           <div className="text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/10 px-4 py-1.5 text-xs font-bold tracking-[0.12em] text-pink-300 uppercase">
@@ -585,19 +605,19 @@ export default function PlansLanding({
               {typeLabel}
             </span>
 
-            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl lg:text-[2.65rem]">
+            <h2 className="mt-3.5 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl lg:text-[2.65rem]">
               Choose your package for <span className="text-pink-400">@{username}</span>
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm text-white/60 sm:text-base">
+            <p className="mx-auto mt-2.5 max-w-lg text-sm text-white/60 sm:text-base">
               {isTargeted
                 ? "Followers aligned with your niche. One-time payment, no password, 30-day guarantee."
                 : "Real followers delivered fast. One-time payment, no password, 30-day guarantee."}
             </p>
 
             {/* Segmented Switcher */}
-            <div className="mt-6 inline-flex rounded-full border border-white/12 bg-black/35 p-1">
+            <div className="mt-5 inline-flex rounded-full border border-white/12 bg-black/35 p-1">
               <a
-                href={`/plans?niche=aleatorio&u=${encodeURIComponent(username)}#plans`}
+                href={`/plans?niche=aleatorio&u=${encodeURIComponent(username)}#packages`}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
                   !isTargeted
                     ? "bg-white text-[#0b0814] shadow-sm"
@@ -608,7 +628,7 @@ export default function PlansLanding({
                 Real Followers
               </a>
               <a
-                href={`/plans?niche=nichado&u=${encodeURIComponent(username)}#plans`}
+                href={`/plans?niche=nichado&u=${encodeURIComponent(username)}#packages`}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
                   isTargeted
                     ? "bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] text-white shadow-sm"
@@ -623,7 +643,7 @@ export default function PlansLanding({
 
           {/* Niche Category Selector when Nichado */}
           {isTargeted && (
-            <div className="glass-panel mx-auto mt-7 max-w-[780px] rounded-2xl p-5 text-center">
+            <div className="glass-panel mx-auto mt-6 max-w-[780px] rounded-2xl p-4 text-center sm:p-5">
               <p className="text-xs font-bold tracking-wider text-pink-300 uppercase">
                 Select your profile niche for targeting
               </p>
@@ -649,37 +669,12 @@ export default function PlansLanding({
             </div>
           )}
 
-          {/* Guarantee Banner */}
-          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] px-6 py-5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
-                <ShieldCheckIcon className="h-6 w-6" />
-              </span>
-              <div>
-                <p className="text-base font-extrabold text-emerald-300">30-Day Money-Back Guarantee</p>
-                <p className="text-xs leading-relaxed text-white/65 sm:text-sm">
-                  Not satisfied with your delivery? Request a full refund within 30 days — zero risk.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-white/80">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
-                One-time payment
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
-                No password
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
-                24h delivery
-              </span>
-            </div>
-          </div>
-
           {/* 8 Pricing Cards */}
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          <div
+            id="packages"
+            ref={packagesRef}
+            className="scroll-mt-24 mt-8 grid grid-cols-1 gap-6 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
+          >
             {plans.map((plan) => {
               const tier = TIERS[plan.slug] ?? {
                 name: plan.slug,
@@ -789,6 +784,35 @@ export default function PlansLanding({
                 </div>
               );
             })}
+          </div>
+
+          {/* Guarantee Banner — positioned cleanly below pricing cards */}
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] px-5 py-5 sm:mt-10 sm:flex-row sm:items-center sm:px-6">
+            <div className="flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+                <ShieldCheckIcon className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold text-emerald-300 sm:text-base">30-Day Money-Back Guarantee</p>
+                <p className="text-xs leading-relaxed text-white/65 sm:text-sm">
+                  Not satisfied with your delivery? Request a full refund within 30 days — zero risk.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-white/80">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                One-time payment
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                No password
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
+                24h delivery
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -957,7 +981,8 @@ export default function PlansLanding({
             Pick your package and watch real followers start arriving within 24 hours.
           </p>
           <a
-            href="#plans"
+            href="#packages"
+            onClick={scrollToPackages}
             className="btn-gradient-cta btn-sheen mt-8 inline-flex items-center gap-2 rounded-full px-9 py-4 text-base font-extrabold text-white"
           >
             Choose my package now
@@ -1000,8 +1025,8 @@ export default function PlansLanding({
         </div>
       </footer>
 
-      {/* Sticky Mobile Bottom CTA Bar */}
-      {!selected && (
+      {/* Sticky Mobile Bottom CTA Bar (auto-hides while viewing packages or modal) */}
+      {!selected && !packagesInView && (
         <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/12 bg-[#0b0716]/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
             <div className="min-w-0">
@@ -1011,7 +1036,8 @@ export default function PlansLanding({
               </p>
             </div>
             <a
-              href="#plans"
+              href="#packages"
+              onClick={scrollToPackages}
               className="btn-gradient-cta btn-sheen inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold text-white"
             >
               Pick Package
