@@ -684,18 +684,20 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
               </div>
             </div>
 
-            <div className="relative mx-auto flex w-full max-w-[270px] items-center justify-center sm:max-w-[290px]">
+            <div className="relative mx-auto flex w-full max-w-[290px] items-center justify-center sm:max-w-[310px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-purple-600/30 via-pink-500/25 to-orange-500/20 blur-[50px]"
+                className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-purple-600/30 via-pink-500/25 to-orange-500/20 blur-[50px]"
               />
-              <img
-                src="/images/social/engagement-demo.png"
-                alt="Animated Instagram post receiving likes, comments and followers"
-                loading="lazy"
-                decoding="async"
-                className="relative z-10 h-auto w-full rounded-2xl object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
-              />
+              <div className="relative z-10 overflow-hidden rounded-3xl border border-white/10 bg-black p-1.5 shadow-[0_24px_50px_rgba(0,0,0,0.7)]">
+                <img
+                  src="/images/social/engagement-demo.jpg"
+                  alt="Instagram post receiving real likes, comments and followers"
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full rounded-2xl object-contain"
+                />
+              </div>
             </div>
           </div>
         </div>
