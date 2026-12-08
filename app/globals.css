@@ -110,6 +110,47 @@
   }
 }
 
+@keyframes gradientFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes sheenSweep {
+  0%, 72% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(160%) skewX(-18deg);
+  }
+}
+
+@keyframes notifDrop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes countPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @layer components {
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -198,6 +239,48 @@
 
   .animate-pulse-glow {
     animation: pulseGlow 3.2s ease-in-out infinite;
+  }
+
+  .text-gradient-animated {
+    background-image: linear-gradient(95deg, #c084fc 0%, #ec4899 35%, #fb923c 65%, #a855f7 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientFlow 6s ease-in-out infinite;
+  }
+
+  .animate-notif-drop {
+    animation: notifDrop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-count-pop {
+    animation: countPop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-sheen-auto {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-sheen-auto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+    animation: sheenSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    pointer-events: none;
+  }
+
+  .card-featured-rim {
+    background:
+      linear-gradient(180deg, #1b112d 0%, #120b1f 100%) padding-box,
+      linear-gradient(145deg, rgba(168, 85, 247, 0.65), rgba(236, 72, 153, 0.55), rgba(249, 115, 22, 0.4)) border-box;
+    border: 1.5px solid transparent;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 26px 65px -20px rgba(236, 72, 153, 0.28);
   }
 
   .btn-sheen {

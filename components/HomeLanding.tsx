@@ -43,6 +43,25 @@ const FEED = [
   { src: "/images/feed-6.jpg", alt: "Milky way above snowy mountains" },
 ];
 
+const BOOST_PRESETS = [
+  { id: "2k", label: "+2k", add: 2_000, likes: 380, totalLabel: "2.5k" },
+  { id: "10k", label: "+10k", add: 10_000, likes: 1_247, totalLabel: "10.5k" },
+  { id: "40k", label: "+40k", add: 40_000, likes: 4_820, totalLabel: "40.5k" },
+] as const;
+
+const RECENT_ORDERS = [
+  { handle: "@sarah.wellness", detail: "ordered +10,000 Niche Followers", ago: "2m ago" },
+  { handle: "@marcus.lifts", detail: "ordered +20,000 Niche Followers", ago: "4m ago" },
+  { handle: "@studio.luma", detail: "ordered +6,000 Real Followers", ago: "7m ago" },
+  { handle: "@chloe.travels", detail: "ordered +10,000 Real Followers", ago: "11m ago" },
+];
+
+const PHONE_NOTIFS = [
+  { title: "New followers arriving", sub: "Real active accounts · just now", tone: "purple" as const },
+  { title: "+184 profile visits", sub: "From Explore & Reels · 1m ago", tone: "pink" as const },
+  { title: "Delivery verified", sub: "Gradual natural pace · 100% safe", tone: "emerald" as const },
+];
+
 function Feature({
   icon,
   tone = "neutral",
@@ -57,7 +76,7 @@ function Feature({
   return (
     <li className="flex items-start gap-3.5">
       <span
-        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
           tone === "accent"
             ? "border-pink-500/25 bg-pink-500/10 text-pink-300"
             : "border-white/10 bg-white/[0.04] text-emerald-300"
@@ -76,7 +95,15 @@ function Feature({
 export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
   const [live, setLive] = useState(17798);
   const [barPct, setBarPct] = useState(78);
+  const [presetIndex, setPresetIndex] = useState(1); // default +10k
+  const [orderIndex, setOrderIndex] = useState(0);
+  const [notifIndex, setNotifIndex] = useState(0);
+  const [popKey, setPopKey] = useState(0);
+
   const minPrice = Math.min(...plans.map((p) => p.price));
+  const activePreset = BOOST_PRESETS[presetIndex];
+  const activeOrder = RECENT_ORDERS[orderIndex];
+  const activeNotif = PHONE_NOTIFS[notifIndex];
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -86,12 +113,34 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    const t = setInterval(() => {
+      setOrderIndex((i) => (i + 1) % RECENT_ORDERS.length);
+    }, 4200);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setNotifIndex((i) => (i + 1) % PHONE_NOTIFS.length);
+    }, 3400);
+    return () => clearInterval(t);
+  }, []);
+
+  function selectPreset(index: number) {
+    setPresetIndex(index);
+    setPopKey((k) => k + 1);
+  }
+
   return (
     <LandingShell>
       {/* Hero */}
-      <section className="px-4 pt-8 pb-12 text-center sm:px-6 sm:pt-14 sm:pb-14">
+      <section className="px-4 pt-8 pb-12 text-center sm:px-6 sm:pt-14 sm:pb-16">
         <div className="mx-auto max-w-[820px]">
-          <div className="animate-fade-up inline-flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-white/75 sm:gap-2.5 sm:text-sm">
+          <div
+            style={{ animationDelay: "0ms" }}
+            className="animate-fade-up inline-flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-white/75 sm:gap-2.5 sm:text-sm"
+          >
             <span className="flex -space-x-2">
               {[
                 { src: "/images/social/creator-office.jpg", pos: "object-[50%_22%]" },
@@ -113,22 +162,29 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
             </span>
           </div>
 
-          <h1 className="animate-fade-up mt-5 text-[2rem] leading-[1.08] font-extrabold tracking-[-0.038em] sm:mt-6 sm:text-5xl lg:text-[3.85rem] lg:leading-[1.06]">
+          <h1
+            style={{ animationDelay: "70ms" }}
+            className="animate-fade-up mt-5 text-[2.05rem] leading-[1.07] font-extrabold tracking-[-0.04em] sm:mt-6 sm:text-5xl lg:text-[4rem] lg:leading-[1.04]"
+          >
             Watch your Instagram
             <br />
-            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
-              explode with followers
-            </span>
+            <span className="text-gradient-animated">explode with followers</span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-relaxed text-white/65 sm:mt-5 sm:text-lg">
-            See what your profile looks like with real momentum. Pick your follower type below and start growing in minutes.
+          <p
+            style={{ animationDelay: "140ms" }}
+            className="animate-fade-up mx-auto mt-4 max-w-[530px] text-[15px] leading-relaxed text-white/65 sm:mt-5 sm:text-lg"
+          >
+            Real, active followers delivered within 24 hours. Preview your profile boost below, pick your follower type and start growing in 60 seconds.
           </p>
 
-          <div className="mt-6 flex flex-col items-center justify-center gap-3.5 sm:mt-7 sm:flex-row">
+          <div
+            style={{ animationDelay: "210ms" }}
+            className="animate-fade-up mt-6 flex flex-col items-center justify-center gap-3.5 sm:mt-8 sm:flex-row"
+          >
             <a
               href="#choose-type"
-              className="btn-gradient-cta btn-sheen inline-flex min-h-[48px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold text-white sm:w-auto sm:text-base"
+              className="btn-gradient-cta btn-sheen-auto inline-flex min-h-[50px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-extrabold text-white sm:w-auto sm:text-base"
             >
               Choose your follower type
               <ArrowRightIcon className="h-4 w-4" />
@@ -150,12 +206,37 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
           </div>
         </div>
 
-        {/* Celular + notificações */}
-        <div className="relative mx-auto mt-10 flex max-w-[680px] flex-col items-center sm:mt-12">
-          {/* Glow atrás do celular */}
+        {/* Interactive Boost Preview Selector */}
+        <div
+          style={{ animationDelay: "260ms" }}
+          className="animate-fade-up mx-auto mt-9 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#120d1d]/90 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:mt-11"
+        >
+          <span className="pl-2.5 pr-1 text-[11px] font-semibold text-white/50 sm:text-xs">Preview boost:</span>
+          {BOOST_PRESETS.map((preset, idx) => {
+            const active = idx === presetIndex;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => selectPreset(idx)}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                  active
+                    ? "bg-gradient-to-r from-[#9333ea] via-[#ec4899] to-[#f97316] text-white shadow-[0_4px_16px_rgba(236,72,153,0.4)]"
+                    : "text-white/60 hover:bg-white/[0.06] hover:text-white"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Celular + notificações sincronizadas */}
+        <div className="relative mx-auto mt-6 flex max-w-[680px] flex-col items-center sm:mt-7">
+          {/* Glow dinâmico atrás do celular */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-purple-600/25 via-pink-500/20 to-orange-500/15 blur-[80px]"
+            className="animate-pulse-glow pointer-events-none absolute top-1/2 left-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-purple-600/25 via-pink-500/20 to-orange-500/15 blur-[85px]"
           />
 
           <Toast
@@ -163,18 +244,23 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
             iconBg="bg-purple-500/20 text-purple-300 ring-1 ring-purple-400/25"
           >
             <UsersIcon className="h-4 w-4" />
-            <ToastTitle>+14,330 new followers</ToastTitle>
+            <ToastTitle>+{activePreset.add.toLocaleString("en-US")} new followers</ToastTitle>
             <ToastSub>delivered right now</ToastSub>
           </Toast>
 
-          <Phone />
+          <Phone
+            totalFollowers={activePreset.totalLabel}
+            popKey={popKey}
+            notif={activeNotif}
+            notifKey={notifIndex}
+          />
 
           <Toast
             className="hidden sm:flex sm:absolute sm:top-[245px] sm:-right-2 animate-float-alt"
             iconBg="bg-pink-500/20 text-pink-400 ring-1 ring-pink-400/25"
           >
             <HeartIcon className="h-4 w-4" />
-            <ToastTitle>+1,247 new likes</ToastTitle>
+            <ToastTitle>+{activePreset.likes.toLocaleString("en-US")} new likes</ToastTitle>
             <ToastSub>across recent posts</ToastSub>
           </Toast>
 
@@ -187,14 +273,18 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
             <ToastSub>100% real &amp; guaranteed</ToastSub>
           </Toast>
 
-          {/* Compact mobile toast strip so user doesn't scroll past 3 stacked toasts */}
+          {/* Compact mobile stat strip synced to preset */}
           <div className="mt-5 grid w-full max-w-[340px] grid-cols-3 gap-2 sm:hidden">
-            <div className="rounded-xl border border-white/10 bg-[#151022]/90 px-2.5 py-2.5 text-center">
-              <p className="tabular text-xs font-extrabold text-purple-300">+14,330</p>
+            <div className="rounded-xl border border-white/10 bg-[#140f21]/95 px-2.5 py-2.5 text-center">
+              <p key={`m-f-${popKey}`} className="animate-count-pop tabular text-xs font-extrabold text-purple-300">
+                +{activePreset.add.toLocaleString("en-US")}
+              </p>
               <p className="mt-0.5 text-[10px] text-white/50">Followers</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#151022]/90 px-2.5 py-2.5 text-center">
-              <p className="tabular text-xs font-extrabold text-pink-400">+1,247</p>
+            <div className="rounded-xl border border-white/10 bg-[#140f21]/95 px-2.5 py-2.5 text-center">
+              <p key={`m-l-${popKey}`} className="animate-count-pop tabular text-xs font-extrabold text-pink-400">
+                +{activePreset.likes.toLocaleString("en-US")}
+              </p>
               <p className="mt-0.5 text-[10px] text-white/50">Post Likes</p>
             </div>
             <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-2.5 text-center">
@@ -204,63 +294,90 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
           </div>
         </div>
 
-        {/* Contador ao vivo */}
-        <div className="glass-panel mx-auto mt-6 flex max-w-[490px] items-center gap-3 rounded-2xl px-4 py-3.5 text-left sm:mt-7 sm:gap-4 sm:px-5 sm:py-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-pink-500/25 bg-gradient-to-br from-purple-500/20 to-pink-500/15 text-pink-300 sm:h-10 sm:w-10">
-            <TrendingUpIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <p className="truncate text-[11px] font-semibold text-white/70 sm:text-xs">Followers delivered in real time</p>
+        {/* Contador ao vivo + pulso de pedidos recentes */}
+        <div className="mx-auto mt-6 max-w-[490px] space-y-2.5 sm:mt-7">
+          <div className="glass-panel flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left sm:gap-4 sm:px-5 sm:py-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-pink-500/25 bg-gradient-to-br from-purple-500/20 to-pink-500/15 text-pink-300 sm:h-10 sm:w-10">
+              <TrendingUpIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                </span>
+                <p className="truncate text-[11px] font-semibold text-white/70 sm:text-xs">
+                  Followers delivered in real time
+                </p>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] transition-all duration-700 ease-out"
+                  style={{ width: `${barPct}%` }}
+                />
+              </div>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] transition-all duration-700 ease-out"
-                style={{ width: `${barPct}%` }}
-              />
+            <div className="shrink-0 text-right">
+              <span className="tabular text-base font-extrabold text-white sm:text-lg">
+                {live.toLocaleString("en-US")}
+              </span>
+              <p className="text-[10px] font-semibold tracking-wider text-emerald-400 uppercase">Today</p>
             </div>
           </div>
-          <div className="shrink-0 text-right">
-            <span className="tabular text-base font-extrabold text-white sm:text-lg">{live.toLocaleString("en-US")}</span>
-            <p className="text-[10px] font-semibold tracking-wider text-emerald-400 uppercase">Today</p>
+
+          {/* Live verified order ticker */}
+          <div
+            key={orderIndex}
+            className="animate-notif-drop flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-2 text-left text-[11px] sm:text-xs"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+                <CheckIcon className="h-3 w-3" />
+              </span>
+              <p className="truncate text-white/70">
+                <strong className="font-bold text-white">{activeOrder.handle}</strong> {activeOrder.detail}
+              </p>
+            </div>
+            <span className="shrink-0 text-[10.5px] font-medium text-white/40">{activeOrder.ago}</span>
           </div>
         </div>
       </section>
 
       {/* Tipo de seguidores */}
-      <section id="choose-type" className="scroll-mt-10 px-4 pt-4 pb-20 sm:px-6">
+      <section id="choose-type" className="scroll-mt-10 px-4 pt-4 pb-16 sm:px-6 sm:pb-20">
         <div className="mx-auto max-w-[960px] text-center">
           <p className="text-[11px] font-bold tracking-[0.16em] text-pink-400 uppercase">
             Step 1 of 3 · Select Your Growth Style
           </p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+          <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.035em] sm:text-[2.4rem]">
             What type of followers do you want?
           </h2>
           <p className="mx-auto mt-2.5 max-w-md text-sm text-white/60 sm:text-base">
-            Both options use 100% real accounts with zero password required. Pick the one that fits your goal:
+            Both options deliver 100% real accounts with zero password required. Pick the one that matches your goal:
           </p>
 
           <div className="mt-8 grid grid-cols-1 gap-6 text-left md:grid-cols-2">
             {/* Real Followers */}
-            <div className="glass-panel flex flex-col overflow-hidden rounded-3xl transition duration-200 hover:border-white/20">
-              <div className="flex items-center justify-center gap-1.5 border-b border-emerald-500/20 bg-emerald-500/[0.1] py-2.5 text-[11px] font-extrabold tracking-[0.14em] text-emerald-300 uppercase">
+            <div className="glass-panel flex flex-col overflow-hidden rounded-3xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20">
+              <div className="flex items-center justify-center gap-1.5 border-b border-emerald-500/20 bg-emerald-500/[0.09] py-2.5 text-[11px] font-extrabold tracking-[0.14em] text-emerald-300 uppercase">
                 <BoltIcon className="h-3.5 w-3.5" />
                 Best Value · Fast Social Proof
               </div>
               <div className="flex flex-1 flex-col">
                 <div className="border-b border-white/[0.07] px-6 pt-6 pb-5 sm:px-7">
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                      <GlobeIcon className="h-6 w-6" />
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-extrabold tracking-tight text-white">Real Followers</h3>
-                      <p className="text-xs font-medium text-white/55">Quick credibility &amp; authority boost</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <GlobeIcon className="h-6 w-6" />
+                      </span>
+                      <div>
+                        <h3 className="text-lg font-extrabold tracking-tight text-white">Real Followers</h3>
+                        <p className="text-xs font-medium text-white/55">Quick credibility &amp; authority</p>
+                      </div>
                     </div>
+                    <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-white/80">
+                      From ${minPrice.toFixed(2)}
+                    </span>
                   </div>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-white/65">
                     Real followers delivered fast. Ideal if you want to{" "}
@@ -271,7 +388,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
                 <ul className="flex-1 space-y-4 px-6 py-6 sm:px-7">
                   <Feature icon={<BoltIcon className="h-4 w-4" />} title="Delivery in up to 24h" text="Starts arriving right after checkout confirmation" />
                   <Feature icon={<CheckCircleIcon className="h-4 w-4" />} title="100% Real Followers" text="Active, authentic-looking profiles — never empty bots" />
-                  <Feature icon={<DollarIcon className="h-4 w-4" />} title="Accessible pricing" text={`Starting at $${minPrice.toFixed(2)} — one-time payment`} />
+                  <Feature icon={<DollarIcon className="h-4 w-4" />} title="Accessible one-time pricing" text={`Packages from $${minPrice.toFixed(2)} — zero subscription`} />
                   <Feature icon={<ShieldCheckIcon className="h-4 w-4" />} title="Zero account risk" text="No password ever required · 100% safe method" />
                 </ul>
 
@@ -283,7 +400,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
                 <div className="px-6 pt-5 pb-6 sm:px-7">
                   <a
                     href="/plans?niche=aleatorio"
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-white/18 bg-white/[0.06] py-3.5 text-center text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-white/30 hover:bg-white/[0.12]"
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/18 bg-white/[0.06] py-3.5 text-center text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-white/30 hover:bg-white/[0.12]"
                   >
                     Start growing
                     <ArrowRightIcon className="h-4 w-4" />
@@ -293,21 +410,26 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
             </div>
 
             {/* Niche-Targeted */}
-            <div className="glass-panel-featured relative flex flex-col overflow-hidden rounded-3xl transition duration-200 hover:border-pink-500/50">
-              <div className="flex items-center justify-center gap-1.5 border-b border-pink-500/25 bg-gradient-to-r from-purple-600/25 via-pink-600/25 to-orange-500/25 py-2.5 text-[11px] font-extrabold tracking-[0.14em] text-pink-300 uppercase">
+            <div className="card-featured-rim relative flex flex-col overflow-hidden rounded-3xl transition duration-200 hover:-translate-y-0.5">
+              <div className="flex items-center justify-center gap-1.5 border-b border-pink-500/25 bg-gradient-to-r from-purple-600/25 via-pink-600/25 to-orange-500/25 py-2.5 text-[11px] font-extrabold tracking-[0.14em] text-pink-200 uppercase">
                 <StarIcon className="h-3.5 w-3.5 text-amber-300" />
                 Most Chosen · Recommended
               </div>
               <div className="flex flex-1 flex-col">
                 <div className="border-b border-white/[0.08] px-6 pt-6 pb-5 sm:px-7">
-                  <div className="flex items-center gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-pink-500/30 bg-gradient-to-br from-purple-500/20 to-pink-500/20 text-pink-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-                      <TargetIcon className="h-6 w-6" />
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-extrabold tracking-tight text-white">Niche-Targeted Followers</h3>
-                      <p className="text-xs font-medium text-pink-200/70">Qualified audience aligned with your content</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-pink-500/30 bg-gradient-to-br from-purple-500/20 to-pink-500/20 text-pink-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                        <TargetIcon className="h-6 w-6" />
+                      </span>
+                      <div>
+                        <h3 className="text-lg font-extrabold tracking-tight text-white">Niche-Targeted</h3>
+                        <p className="text-xs font-medium text-pink-200/75">Qualified audience in your niche</p>
+                      </div>
                     </div>
+                    <span className="shrink-0 rounded-full border border-pink-500/30 bg-pink-500/15 px-2.5 py-1 text-[11px] font-bold text-pink-200">
+                      From ${minPrice.toFixed(2)}
+                    </span>
                   </div>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-white/70">
                     Followers matched to your specific niche — people who{" "}
@@ -322,7 +444,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
                   <Feature icon={<TargetIcon className="h-4 w-4" />} tone="accent" title="Matched to Your Niche" text="Business, Fitness, Fashion, Food, Lifestyle &amp; more" />
                 </ul>
 
-                <div className="mx-6 rounded-xl border border-pink-500/20 bg-pink-500/[0.07] px-4 py-3 text-xs leading-relaxed text-white/70 sm:mx-7">
+                <div className="mx-6 rounded-xl border border-pink-500/20 bg-pink-500/[0.08] px-4 py-3 text-xs leading-relaxed text-white/75 sm:mx-7">
                   <span className="font-bold text-pink-300">Best for:</span>{" "}
                   Brands, creators, coaches &amp; stores looking to convert followers into clients
                 </div>
@@ -330,7 +452,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
                 <div className="px-6 pt-5 pb-6 sm:px-7">
                   <a
                     href="/plans?niche=nichado"
-                    className="btn-gradient-cta btn-sheen flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-center text-sm font-extrabold text-white"
+                    className="btn-gradient-cta btn-sheen-auto flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-center text-sm font-extrabold text-white"
                   >
                     Find my niche audience
                     <ArrowRightIcon className="h-4 w-4" />
@@ -338,6 +460,25 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Compact 3-Step Flow + Risk Reversal Strip */}
+          <div className="glass-panel mt-8 grid grid-cols-1 divide-y divide-white/[0.07] rounded-2xl text-left sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {[
+              { step: "01", title: "Pick follower type", sub: "Real or niche-targeted audience" },
+              { step: "02", title: "Enter your @username", sub: "Public handle only — zero password" },
+              { step: "03", title: "Watch growth in 24h", sub: "Protected by our 30-day guarantee" },
+            ].map((item) => (
+              <div key={item.step} className="flex items-center gap-3.5 px-5 py-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-pink-500/30 bg-pink-500/10 text-xs font-extrabold text-pink-300">
+                  {item.step}
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold text-white sm:text-sm">{item.title}</p>
+                  <p className="text-[11px] text-white/55">{item.sub}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -349,7 +490,7 @@ function Toast({ className = "", iconBg, children }: { className?: string; iconB
   const [icon, ...text] = Array.isArray(children) ? children : [children];
   return (
     <div
-      className={`z-20 items-center gap-3 whitespace-nowrap rounded-2xl border border-white/12 bg-[#140f22]/92 px-4 py-3 text-left shadow-[0_18px_40px_rgba(0,0,0,0.55)] backdrop-blur-md ${className}`}
+      className={`z-20 items-center gap-3 whitespace-nowrap rounded-2xl border border-white/12 bg-[#140f22]/94 px-4 py-3 text-left shadow-[0_18px_40px_rgba(0,0,0,0.55)] backdrop-blur-md ${className}`}
     >
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>{icon}</span>
       <div className="min-w-0">{text}</div>
@@ -364,14 +505,45 @@ const ToastSub = ({ children }: { children: React.ReactNode }) => (
   <p className="text-[10.5px] font-medium text-white/55">{children}</p>
 );
 
-function Phone() {
+function Phone({
+  totalFollowers,
+  popKey,
+  notif,
+  notifKey,
+}: {
+  totalFollowers: string;
+  popKey: number;
+  notif: { title: string; sub: string; tone: "purple" | "pink" | "emerald" };
+  notifKey: number;
+}) {
+  const dotTone =
+    notif.tone === "emerald"
+      ? "bg-emerald-400"
+      : notif.tone === "pink"
+        ? "bg-pink-400"
+        : "bg-purple-400";
+
   return (
-    <div className="relative z-10 w-full max-w-[288px] overflow-hidden rounded-[2.45rem] border-[5px] border-[#2c2838] bg-[#0f0e13] text-left shadow-[0_32px_90px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)] sm:max-w-[292px] sm:rounded-[2.6rem]">
+    <div className="relative z-10 w-full max-w-[288px] overflow-hidden rounded-[2.45rem] border-[5px] border-[#2c2838] bg-[#0f0e13] text-left shadow-[0_32px_90px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.08)] sm:max-w-[294px] sm:rounded-[2.6rem]">
       {/* Dynamic Island */}
       <div aria-hidden="true" className="mx-auto mt-2.5 h-5 w-24 rounded-full bg-black ring-1 ring-white/[0.06]" />
 
+      {/* Live iOS Notification Pill inside phone */}
+      <div className="px-3 pt-2.5">
+        <div
+          key={notifKey}
+          className="animate-notif-drop flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#1c1728]/95 px-3 py-2 shadow-lg"
+        >
+          <span className={`h-2 w-2 shrink-0 rounded-full ${dotTone}`} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[10.5px] font-extrabold text-white">{notif.title}</p>
+            <p className="truncate text-[9px] font-medium text-white/55">{notif.sub}</p>
+          </div>
+        </div>
+      </div>
+
       {/* Top Bar */}
-      <div className="flex items-center justify-between px-4 pt-3">
+      <div className="flex items-center justify-between px-4 pt-2.5">
         <div className="flex items-center gap-1">
           <span className="text-[13px] font-extrabold tracking-tight text-white">yourinstagram</span>
           <BadgeCheckIcon className="h-3.5 w-3.5 text-sky-400" />
@@ -382,38 +554,45 @@ function Phone() {
       </div>
 
       {/* Profile Header */}
-      <div className="mt-3.5 flex items-center gap-4 px-3.5">
-        <div className="h-[74px] w-[74px] shrink-0 rounded-full bg-gradient-to-tr from-[#f97316] via-[#ec4899] to-[#a855f7] p-[2.5px]">
+      <div className="mt-3 flex items-center gap-4 px-3.5">
+        <div className="h-[70px] w-[70px] shrink-0 rounded-full bg-gradient-to-tr from-[#f97316] via-[#ec4899] to-[#a855f7] p-[2.5px]">
           <div className="flex h-full w-full items-center justify-center rounded-full border-[3px] border-[#0f0e13] bg-gradient-to-br from-[#9333ea] via-[#ec4899] to-[#f43f5e]">
-            <svg viewBox="0 0 24 24" fill="white" className="h-8 w-8 opacity-95" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="white" className="h-7 w-7 opacity-95" aria-hidden="true">
               <circle cx="12" cy="8.5" r="4" />
               <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" />
             </svg>
           </div>
         </div>
         <div className="grid flex-1 grid-cols-3 text-center">
-          {[
-            ["48", "posts"],
-            ["15.6k", "followers"],
-            ["243", "following"],
-          ].map(([n, l]) => (
-            <div key={l}>
-              <p className={`tabular text-[15px] font-extrabold ${l === "followers" ? "text-pink-300" : "text-white"}`}>{n}</p>
-              <p className="text-[9.5px] text-white/55">{l}</p>
-            </div>
-          ))}
+          <div>
+            <p className="tabular text-[14.5px] font-extrabold text-white">48</p>
+            <p className="text-[9.5px] text-white/55">posts</p>
+          </div>
+          <div>
+            <p
+              key={`phone-f-${popKey}`}
+              className="animate-count-pop tabular text-[14.5px] font-extrabold text-pink-300"
+            >
+              {totalFollowers}
+            </p>
+            <p className="text-[9.5px] text-white/55">followers</p>
+          </div>
+          <div>
+            <p className="tabular text-[14.5px] font-extrabold text-white">243</p>
+            <p className="text-[9.5px] text-white/55">following</p>
+          </div>
         </div>
       </div>
 
       {/* Bio */}
-      <div className="mt-3 space-y-0.5 px-3.5 text-[11px] leading-snug">
+      <div className="mt-2.5 space-y-0.5 px-3.5 text-[11px] leading-snug">
         <p className="font-bold text-white">Your Brand</p>
         <p className="text-white/75">Creator &amp; Entrepreneur · Worldwide</p>
         <p className="font-medium text-sky-400">yourlink.com</p>
       </div>
 
       {/* Action Buttons */}
-      <div className="mt-3 flex gap-1.5 px-3.5">
+      <div className="mt-2.5 flex gap-1.5 px-3.5">
         <span className="flex-1 rounded-lg bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] py-1.5 text-center text-[10.5px] font-bold text-white">
           Follow
         </span>
@@ -423,11 +602,11 @@ function Phone() {
       </div>
 
       {/* Story Highlights */}
-      <div className="mt-3.5 flex gap-3 overflow-hidden px-3.5">
+      <div className="mt-3 flex gap-3 overflow-hidden px-3.5">
         {HIGHLIGHTS.map((h) => (
           <div key={h.label} className="flex shrink-0 flex-col items-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-tr from-[#f97316] via-[#ec4899] to-[#a855f7] p-[1.5px]">
-              <span className={`flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br ${h.tint} border-2 border-[#0f0e13] text-[10px] font-bold text-white/85`}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-[#f97316] via-[#ec4899] to-[#a855f7] p-[1.5px]">
+              <span className={`flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br ${h.tint} border-2 border-[#0f0e13] text-[9.5px] font-bold text-white/85`}>
                 {h.label.slice(0, 2).toUpperCase()}
               </span>
             </span>
@@ -437,7 +616,7 @@ function Phone() {
       </div>
 
       {/* Grid Tabs */}
-      <div className="mt-3 grid grid-cols-3 border-t border-white/10 py-2 text-white/70">
+      <div className="mt-2.5 grid grid-cols-3 border-t border-white/10 py-1.5 text-white/70">
         <div className="flex justify-center border-b-2 border-white pb-1 text-white">
           <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
             <rect x="2.5" y="2.5" width="11" height="11" stroke="currentColor" strokeWidth="1.3" />
