@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   description,
   openGraph: { title, description },
   icons: {
-    icon: "/brand/instaviral-icon-bolt.svg",
-    apple: "/brand/instaviral-icon-bolt.png",
+    icon: "/brand/gotrendin-icon.svg",
+    apple: "/brand/gotrendin-icon.png",
   },
 };
 

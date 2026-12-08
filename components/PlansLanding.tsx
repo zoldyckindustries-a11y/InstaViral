@@ -202,7 +202,7 @@ export default function PlansLanding({
               <ArrowLeftIcon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Change @</span>
             </button>
-            <BrandLogo className="h-[26px] w-auto sm:h-[31px]" />
+            <BrandLogo className="h-[28px] w-auto sm:h-[34px]" />
           </div>
 
           <nav className="flex shrink-0 items-center gap-6 text-sm font-semibold text-white/65">
@@ -278,7 +278,7 @@ export default function PlansLanding({
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
-                <BrandLogo variant="wordmark" href="" className="h-[17px] w-auto sm:h-[19px]" />
+                <BrandLogo variant="full" href="" className="h-[22px] w-auto sm:h-[25px]" />
                 <div className="shrink-0 whitespace-nowrap text-right">
                   <span className="tabular text-base font-extrabold text-emerald-400 sm:text-lg">{usd(hero.price)}</span>
                   <span className="ml-1.5 text-[11px] text-white/50 sm:ml-2 sm:text-xs">for {shortK(hero.followers)}</span>
@@ -969,7 +969,7 @@ export default function PlansLanding({
       {/* Rodapé */}
       <footer className="border-t border-white/[0.06] bg-[#07040e] px-5 pt-12 pb-24 sm:pb-12">
         <div className="mx-auto flex max-w-[1180px] flex-col items-center gap-5 text-center">
-          <BrandLogo variant="full" href="" className="h-[28px] w-auto" />
+          <BrandLogo variant="mono" href="" className="h-[26px] w-auto opacity-80" />
           <p className="text-xs text-white/55">
             Instagram growth specialists · Support:{" "}
             <a href={`mailto:${BRAND.replyTo}`} className="text-white/80 underline underline-offset-2 hover:text-white">

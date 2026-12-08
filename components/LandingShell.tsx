@@ -30,7 +30,7 @@ export default function LandingShell({ children }: { children: React.ReactNode }
       <footer className="relative z-10 border-t border-white/[0.06] bg-[#07040e] px-5 py-9 text-xs text-white/45">
         <div className="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-5 sm:flex-row">
           <div className="flex flex-col items-center gap-2.5 text-center sm:items-start sm:text-left">
-            <BrandLogo variant="full" href="" className="h-[24px] w-auto opacity-90" />
+            <BrandLogo variant="mono" href="" className="h-[24px] w-auto opacity-80" />
             <p className="text-white/55">
               Support:{" "}
               <a
