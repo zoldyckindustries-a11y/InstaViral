@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { formatCount, type IgProfile } from "@/lib/ig-profile";
 import type { Niche, Plan } from "@/lib/plans";
-import BrandLogo, { BrandHexMark } from "./BrandLogo";
+import BrandLogo from "./BrandLogo";
 import CheckoutModal from "./CheckoutModal";
 import {
   ArrowLeftIcon,
@@ -190,24 +190,22 @@ export default function PlansLanding({
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-[#08050f] text-white">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#08050f]/88 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-5">
+      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#090611]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <button
               type="button"
               onClick={onChangeProfile}
               aria-label="Change Instagram username"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold text-white/75 transition hover:border-white/20 hover:text-white sm:px-3"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/60 transition hover:bg-white/[0.06] hover:text-white sm:w-auto sm:gap-1.5 sm:px-2.5 sm:text-xs sm:font-semibold"
             >
-              <ArrowLeftIcon className="h-3.5 w-3.5" />
+              <ArrowLeftIcon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Change @</span>
             </button>
-            <div className="shrink-0">
-              <BrandLogo className="h-[22px] w-auto sm:h-7" />
-            </div>
+            <BrandLogo className="h-[26px] w-auto sm:h-[31px]" />
           </div>
 
-          <nav className="flex shrink-0 items-center gap-6 text-sm font-semibold text-white/70">
+          <nav className="flex shrink-0 items-center gap-6 text-sm font-semibold text-white/65">
             <a href="#how" className="hidden transition hover:text-white md:inline">
               How It Works
             </a>
@@ -222,7 +220,7 @@ export default function PlansLanding({
             </a>
             <a
               href="#plans"
-              className="btn-gradient-cta btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-extrabold text-white sm:px-5 sm:text-sm"
+              className="btn-gradient-cta btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold text-white sm:px-5 sm:text-sm"
             >
               <span className="sm:hidden">Plans</span>
               <span className="hidden sm:inline">See Packages</span>
@@ -235,9 +233,8 @@ export default function PlansLanding({
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="bg-grid-subtle absolute inset-0 opacity-70" />
-          <div className="absolute -top-40 left-0 h-[560px] w-[560px] rounded-full bg-fuchsia-700/20 blur-[150px]" />
-          <div className="absolute top-32 right-0 h-[480px] w-[560px] rounded-full bg-orange-600/12 blur-[150px]" />
+          <div className="absolute -top-44 left-0 h-[520px] w-[520px] rounded-full bg-fuchsia-700/15 blur-[160px]" />
+          <div className="absolute top-32 right-0 h-[440px] w-[520px] rounded-full bg-orange-600/10 blur-[160px]" />
         </div>
 
         <div className="relative mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-10 px-4 pt-8 pb-16 sm:px-5 sm:pt-12 sm:pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pt-16 lg:pb-24">
@@ -281,10 +278,7 @@ export default function PlansLanding({
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
-                <span className="inline-flex min-w-0 items-center gap-2 font-bold text-white">
-                  <BrandHexMark className="h-4 w-4 shrink-0 rounded-[4px]" />
-                  <span className="truncate">{BRAND.name}</span>
-                </span>
+                <BrandLogo variant="wordmark" href="" className="h-[17px] w-auto sm:h-[19px]" />
                 <div className="shrink-0 whitespace-nowrap text-right">
                   <span className="tabular text-base font-extrabold text-emerald-400 sm:text-lg">{usd(hero.price)}</span>
                   <span className="ml-1.5 text-[11px] text-white/50 sm:ml-2 sm:text-xs">for {shortK(hero.followers)}</span>
@@ -419,12 +413,10 @@ export default function PlansLanding({
       {/* Como funciona */}
       <section id="how" className="scroll-mt-20 border-t border-white/[0.06] bg-[#0a0713] px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-[1180px]">
-          <p className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#a78bfa] uppercase">
-            // How it works
-          </p>
-          <h2 className="mt-4 text-4xl leading-[1.06] font-extrabold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
+          <p className="text-xs font-bold tracking-[0.16em] text-pink-400 uppercase">How it works</p>
+          <h2 className="mt-3 text-3xl leading-[1.08] font-extrabold tracking-[-0.035em] sm:text-5xl">
             From zero to growing{" "}
-            <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
+            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
               in 3 steps.
             </span>
           </h2>
@@ -469,12 +461,10 @@ export default function PlansLanding({
       {/* A diferença */}
       <section className="bg-[#0a0713] px-5 pt-6 pb-24">
         <div className="mx-auto max-w-[1180px]">
-          <p className="font-mono-tech text-center text-xs font-semibold tracking-[0.18em] text-[#ec4899] uppercase">
-            // The difference
-          </p>
-          <h2 className="mt-4 text-center text-4xl leading-[1.06] font-extrabold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
+          <p className="text-center text-xs font-bold tracking-[0.16em] text-pink-400 uppercase">Before &amp; After</p>
+          <h2 className="mt-3 text-center text-3xl leading-[1.08] font-extrabold tracking-[-0.035em] sm:text-5xl">
             Real followers{" "}
-            <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
+            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
               change everything.
             </span>
           </h2>
@@ -800,12 +790,10 @@ export default function PlansLanding({
         <div className="mx-auto max-w-[1180px]">
           <div className="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
             <div>
-              <p className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#a78bfa] uppercase">
-                // Verified Results
-              </p>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+              <p className="text-xs font-bold tracking-[0.16em] text-pink-400 uppercase">Verified Results</p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">
                 Trusted by creators &amp; brands{" "}
-                <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
+                <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
                   worldwide.
                 </span>
               </h2>
@@ -865,8 +853,8 @@ export default function PlansLanding({
       {/* Por que confiar */}
       <section className="bg-[#090612] px-5 pt-4 pb-10">
         <div className="mx-auto max-w-[1180px]">
-          <p className="font-mono-tech text-center text-xs font-semibold tracking-[0.18em] text-[#a78bfa] uppercase">
-            // Why creators choose {BRAND.name}
+          <p className="text-center text-xs font-bold tracking-[0.16em] text-pink-400 uppercase">
+            Why creators choose {BRAND.name}
           </p>
           <div className="mt-8 grid grid-cols-1 divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
             {TRUST.map(({ icon: Icon, title, sub }, i) => (
@@ -890,9 +878,9 @@ export default function PlansLanding({
       {/* FAQ */}
       <section id="faq" className="scroll-mt-16 bg-[#090612] px-5 pt-16 pb-24">
         <div className="mx-auto max-w-[760px]">
-          <h2 className="text-center text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
+          <h2 className="text-center text-3xl font-extrabold tracking-[-0.035em] sm:text-5xl">
             Still have doubts?{" "}
-            <span className="font-serif-editorial bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text tracking-normal text-transparent">
+            <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
               We get it.
             </span>
           </h2>
@@ -979,12 +967,9 @@ export default function PlansLanding({
       )}
 
       {/* Rodapé */}
-      <footer className="border-t border-white/[0.07] bg-[#07040e] px-5 pt-12 pb-24 sm:pb-12">
+      <footer className="border-t border-white/[0.06] bg-[#07040e] px-5 pt-12 pb-24 sm:pb-12">
         <div className="mx-auto flex max-w-[1180px] flex-col items-center gap-5 text-center">
-          <div className="flex flex-col items-center gap-3">
-            <BrandHexMark className="h-10 w-10 shadow-lg shadow-pink-500/20" />
-            <BrandLogo variant="wordmark" href="" className="h-5 w-auto" />
-          </div>
+          <BrandLogo variant="full" href="" className="h-[28px] w-auto" />
           <p className="text-xs text-white/55">
             Instagram growth specialists · Support:{" "}
             <a href={`mailto:${BRAND.replyTo}`} className="text-white/80 underline underline-offset-2 hover:text-white">

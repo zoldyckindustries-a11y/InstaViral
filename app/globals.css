@@ -135,19 +135,19 @@
   }
 
   .glass-panel {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(17, 13, 27, 0.92) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background-color: #120d1d;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 20px 50px -15px rgba(0, 0, 0, 0.55);
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 18px 40px -18px rgba(0, 0, 0, 0.65);
   }
 
   .glass-panel-featured {
-    background: linear-gradient(180deg, rgba(236, 72, 153, 0.08) 0%, rgba(19, 13, 34, 0.96) 55%, rgba(15, 10, 26, 0.98) 100%);
-    border: 1px solid rgba(236, 72, 153, 0.35);
+    background: linear-gradient(180deg, #1a112a 0%, #120c1f 100%);
+    border: 1px solid rgba(236, 72, 153, 0.32);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 24px 60px -15px rgba(236, 72, 153, 0.22);
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 22px 50px -18px rgba(236, 72, 153, 0.18);
   }
 
   .btn-gradient-cta {

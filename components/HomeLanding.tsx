@@ -91,7 +91,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
       {/* Hero */}
       <section className="px-4 pt-8 pb-12 text-center sm:px-6 sm:pt-14 sm:pb-14">
         <div className="mx-auto max-w-[820px]">
-          <div className="animate-fade-up inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[11.5px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:gap-2.5 sm:px-4 sm:text-sm">
+          <div className="animate-fade-up inline-flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-white/75 sm:gap-2.5 sm:text-sm">
             <span className="flex -space-x-2">
               {[
                 { src: "/images/social/creator-office.jpg", pos: "object-[50%_22%]" },
@@ -103,13 +103,13 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
                   src={avatar.src}
                   alt=""
                   aria-hidden="true"
-                  className={`h-5 w-5 rounded-full object-cover ${avatar.pos} ring-2 ring-[#0d0916] sm:h-6 sm:w-6`}
+                  className={`h-6 w-6 rounded-full object-cover ${avatar.pos} ring-2 ring-[#090611]`}
                 />
               ))}
             </span>
             <TrustStars />
             <span>
-              <strong className="text-white">4.9/5</strong> · 50,000+ creators
+              <strong className="font-bold text-white">4.9/5</strong> · 50,000+ creators
             </span>
           </div>
 
@@ -234,7 +234,7 @@ export default function HomeLanding({ plans }: { plans: PublicPlan[] }) {
       {/* Tipo de seguidores */}
       <section id="choose-type" className="scroll-mt-10 px-4 pt-4 pb-20 sm:px-6">
         <div className="mx-auto max-w-[960px] text-center">
-          <p className="font-mono-tech text-[11px] font-semibold tracking-[0.18em] text-pink-400 uppercase">
+          <p className="text-[11px] font-bold tracking-[0.16em] text-pink-400 uppercase">
             Step 1 of 3 · Select Your Growth Style
           </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">

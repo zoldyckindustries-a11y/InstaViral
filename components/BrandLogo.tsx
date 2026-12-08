@@ -19,7 +19,7 @@ const ASSET_MAP: Record<LogoVariant, Record<LogoMarkStyle, string>> = {
 };
 
 export function BrandHexMark({
-  className = "h-7 w-7",
+  className = "h-8 w-8",
   mark = "bolt",
 }: {
   className?: string;
@@ -48,22 +48,23 @@ export default function BrandLogo({
   mark?: LogoMarkStyle;
   className?: string;
 }) {
+  // Optical heights calibrated for the 5.73:1 SVG viewBox so the wordmark reads cleanly
   const defaultHeight =
     variant === "icon"
-      ? "h-8 w-8"
+      ? "h-8 w-8 sm:h-9 sm:w-9"
       : variant === "wordmark"
-        ? "h-5 w-auto sm:h-6"
-        : "h-6 w-auto sm:h-7";
+        ? "h-[21px] w-auto sm:h-[24px]"
+        : "h-[28px] w-auto sm:h-[33px]";
 
   const inner = (
     <span className="inline-flex items-center gap-2.5">
       <img
         src={ASSET_MAP[variant][mark]}
         alt={BRAND.name}
-        className={`block select-none ${className ?? defaultHeight}`}
+        className={`block shrink-0 select-none ${className ?? defaultHeight}`}
       />
       {badge && (
-        <span className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white/80 uppercase">
+        <span className="rounded-md border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white/75 uppercase">
           {badge}
         </span>
       )}
@@ -75,7 +76,7 @@ export default function BrandLogo({
     <a
       href={href}
       aria-label={BRAND.name}
-      className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#ec4899] focus-visible:outline-offset-2"
+      className="inline-flex items-center rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#ec4899] focus-visible:outline-offset-2"
     >
       {inner}
     </a>
