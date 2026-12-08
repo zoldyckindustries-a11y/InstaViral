@@ -68,7 +68,7 @@ export default function SiteFooter({
           <div>
             <p className="text-xs font-bold text-white">Quick Links</p>
             <ul className="mt-3 space-y-2 text-xs text-white/55">
-              <li><a href="/#compare" className="hover:text-white">Compare Followers</a></li>
+              <li><a href="/#choose-type" className="hover:text-white">Compare Followers</a></li>
               <li><a href="/plans" className="hover:text-white">All Packages</a></li>
               <li><a href="/#faq" className="hover:text-white">Common Questions</a></li>
               <li><a href={`mailto:${BRAND.replyTo}`} className="hover:text-white">Contact Us</a></li>

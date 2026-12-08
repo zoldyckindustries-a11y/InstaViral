@@ -90,14 +90,14 @@ function getItemsForCategory(category: MenuCategory): FlyoutItem[] {
         id: "mixed-audience",
         title: "Real Followers",
         subtitle: "Best value · Quick credibility boost",
-        href: "/#compare",
+        href: "/plans?niche=aleatorio",
         icon: "rocket",
       },
       {
         id: "niche-targeted",
         title: "Niche-Targeted Followers",
         subtitle: "Recommended · Qualified audience",
-        href: "/#compare",
+        href: "/plans?niche=nichado",
         icon: "shield",
       },
     ];

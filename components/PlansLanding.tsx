@@ -91,25 +91,31 @@ const REVIEWS = [
   {
     name: "Daniel R.",
     role: "Agency Founder · Austin, TX",
-    pack: "+20k Niche Followers",
+    pack: "+20k Niche",
+    before: "1.8k",
+    after: "21.8k",
     photo: "/images/social/creator-office.jpg",
-    photoPos: "object-[50%_26%]",
+    photoPos: "object-[50%_20%]",
     quote:
       "We used to burn $600+ a month on Meta Ads just to look credible to cold traffic. Within 24 hours our profile jumped by 20k and our DM inquiries spiked the same week.",
   },
   {
     name: "Chloe M.",
     role: "Lifestyle & UGC Creator · Miami, FL",
-    pack: "+10k Real Followers",
+    pack: "+10k Real",
+    before: "940",
+    after: "10.9k",
     photo: "/images/social/creator-couch.jpg",
-    photoPos: "object-[50%_28%]",
+    photoPos: "object-[50%_18%]",
     quote:
       "Landed two paid brand collabs right after crossing 10k. Brands literally check your follower count first — setup took 30 seconds with zero password.",
   },
   {
     name: "Maya K.",
     role: "Brand Strategist · London, UK",
-    pack: "+6k Niche Followers",
+    pack: "+6k Niche",
+    before: "3.2k",
+    after: "9.2k",
     photo: "/images/social/creator-phone.jpg",
     photoPos: "object-[50%_14%]",
     quote:
@@ -249,7 +255,7 @@ export default function PlansLanding({
 
             <h1 className="mt-4 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.04em] sm:mt-5 sm:text-[3.45rem]">
               {firstName ? `${firstName}, ready` : "Ready"} to add{" "}
-              <span className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#f97316] bg-clip-text text-transparent">
+              <span className="text-gradient-animated">
                 +{shortK(hero.followers)} {isTargeted ? "niche" : "real"} followers
               </span>{" "}
               to{" "}
@@ -295,7 +301,7 @@ export default function PlansLanding({
             <div className="mt-5 max-w-[540px] sm:mt-6">
               <a
                 href="#plans"
-                className="btn-gradient-cta btn-sheen flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-extrabold text-white sm:py-4 sm:text-base"
+                className="btn-gradient-cta btn-sheen-auto flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-extrabold text-white sm:py-4 sm:text-base"
               >
                 Get my +{shortK(hero.followers)} followers now
                 <ArrowRightIcon className="h-4 w-4" />
@@ -809,40 +815,43 @@ export default function PlansLanding({
 
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
             {REVIEWS.map((r) => (
-              <article key={r.name} className="glass-panel flex flex-col overflow-hidden rounded-3xl">
-                <div className="relative h-[290px] w-full overflow-hidden bg-[#120c20] sm:h-[310px]">
-                  <img
-                    src={r.photo}
-                    alt={`${r.name} showing their growth on ${BRAND.name}`}
-                    loading="lazy"
-                    decoding="async"
-                    className={`h-full w-full object-cover ${r.photoPos} transition duration-500 hover:scale-[1.03]`}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#110c1e] via-[#110c1e]/60 to-transparent"
-                  />
-                  <div className="absolute right-4 bottom-3 left-4 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[#0c1d1a]/90 px-3 py-1 text-[11px] font-extrabold text-emerald-300 backdrop-blur-md">
-                      <CheckIcon className="h-3 w-3" />
+              <article key={r.name} className="glass-panel flex flex-col justify-between rounded-3xl p-5 sm:p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.07] bg-black/30 px-3.5 py-2.5">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="tabular font-semibold text-white/50">{r.before}</span>
+                      <ArrowRightIcon className="h-3.5 w-3.5 text-pink-400" />
+                      <span className="tabular text-sm font-extrabold text-white">{r.after}</span>
+                    </div>
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-300">
                       {r.pack}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10.5px] font-semibold text-white/90 backdrop-blur-md">
-                      <BadgeCheckIcon className="h-3.5 w-3.5 text-sky-400" />
-                      Verified
-                    </span>
                   </div>
+
+                  <div className="mt-4">
+                    <TrustStars />
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-white/75">&ldquo;{r.quote}&rdquo;</p>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                  <div>
-                    <TrustStars />
-                    <p className="mt-3.5 text-sm leading-relaxed text-white/75">&ldquo;{r.quote}&rdquo;</p>
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={r.photo}
+                      alt={r.name}
+                      loading="lazy"
+                      decoding="async"
+                      className={`h-10 w-10 shrink-0 rounded-full object-cover ${r.photoPos} ring-2 ring-pink-500/30`}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-white">{r.name}</p>
+                      <p className="truncate text-[11px] text-white/50">{r.role}</p>
+                    </div>
                   </div>
-                  <div className="mt-5 border-t border-white/[0.07] pt-3.5">
-                    <p className="text-sm font-bold text-white">{r.name}</p>
-                    <p className="text-[11px] text-white/50">{r.role}</p>
-                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                    <BadgeCheckIcon className="h-3.5 w-3.5" />
+                    Verified
+                  </span>
                 </div>
               </article>
             ))}
