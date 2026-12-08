@@ -562,7 +562,7 @@ export default function PlansLanding({
                   className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-purple-600/30 via-pink-500/25 to-orange-500/20 blur-[50px]"
                 />
                 <img
-                  src="/images/social/engagement-demo.webp"
+                  src="/images/social/engagement-demo.png"
                   alt="Animated Instagram post receiving real likes, comments and followers"
                   loading="lazy"
                   decoding="async"
